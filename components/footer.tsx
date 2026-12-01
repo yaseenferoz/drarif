@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Mail, MapPin, Phone } from "./icons";
 import { useContent } from "./content-provider";
-import { practiceLogo } from "@/lib/brand";
+import { DoctorLogo } from "./doctor-logo";
 
 export function Footer() {
   const { settings, navigation } = useContent();
@@ -16,19 +15,16 @@ export function Footer() {
     : navigation
         .filter((item) => item.location === "header" && item.visible)
         .slice(0, 5);
-  const logoUrl = practiceLogo(settings.logo_url);
   return (
     <footer className="footer">
       <div className="shell footer-grid">
         <div>
           <div className="footer-identity">
             <span className="footer-logo-wrap">
-              <Image
+              <DoctorLogo
                 className="footer-logo"
-                src={logoUrl}
-                width={210}
-                height={75}
-                alt={settings.doctor_name}
+                logoUrl={settings.logo_url}
+                doctorName={settings.doctor_name}
               />
             </span>
             <small>Specialist digestive care</small>

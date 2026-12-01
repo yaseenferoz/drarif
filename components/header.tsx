@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
@@ -15,7 +14,7 @@ import {
 import { site } from "@/lib/site-data";
 import { useContent } from "./content-provider";
 import { useUserRole } from "@/lib/use-user-role";
-import { practiceLogo } from "@/lib/brand";
+import { DoctorLogo } from "./doctor-logo";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -29,7 +28,6 @@ export function Header() {
     .filter((item) => item.location === "header" && item.visible)
     .sort((a, b) => a.sort_order - b.sort_order);
   const accountHref = role === "admin" ? "/admin" : "/portal";
-  const logoUrl = practiceLogo(settings.logo_url);
   const menuItems = {
     "/treatments": treatments
       .slice(0, 5)
@@ -54,12 +52,10 @@ export function Header() {
       <header className="header">
         <div className="shell header-inner">
           <Link href="/" className="brand" aria-label="Dr. Arif Raza home">
-            <Image
+            <DoctorLogo
               className="brand-logo"
-              src={logoUrl}
-              width={220}
-              height={72}
-              alt={settings.doctor_name}
+              logoUrl={settings.logo_url}
+              doctorName={settings.doctor_name}
               priority
             />
           </Link>

@@ -3,8 +3,9 @@
 import { useContent } from "./content-provider";
 
 export function HomeHeroCopy(){
-  const data=useContent().page("home");
-  return <><div className="availability"><span/> {data.eyebrow}</div><h1>{data.title}</h1><p>{data.description}</p></>;
+  const { page, settings } = useContent();
+  const data = page("home");
+  return <><div className="availability"><span/> {data.eyebrow}</div><div className="hero-doctor-identity">{settings.doctor_name}<span>Consultant GI &amp; laparoscopic surgeon</span></div><h1>{data.title}</h1><p>{data.description}</p></>;
 }
 
 export function HomeSectionCopy({field,fallback}:{field:string;fallback:string}){

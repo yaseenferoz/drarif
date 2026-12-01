@@ -6781,3 +6781,293 @@ body {
 .admin-readable-report .report-speaker.patient {
   background: #f7f9fc;
 }
+
+/* Identify the surgeon alongside the hospital mark and in the home welcome. */
+.header-inner {
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+}
+.header .brand {
+  width: 160px;
+  height: 86px;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.header .brand-logo {
+  width: 90px;
+  height: 60px;
+  object-position: center;
+}
+.header .brand-logo-nk {
+  object-fit: cover;
+}
+.brand-doctor-name {
+  color: #fff;
+  font: 800 13px/1.2 "Manrope", sans-serif;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.hero-doctor-identity {
+  margin-top: 29px;
+  color: var(--ink);
+  font: 800 clamp(22px, 2.2vw, 30px)/1.2 "Manrope", sans-serif;
+  letter-spacing: -0.035em;
+}
+.hero-doctor-identity span {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 600 14px/1.4 "Manrope", sans-serif;
+  letter-spacing: 0;
+}
+.hero-doctor-identity + h1 {
+  margin-top: 18px;
+}
+@media (max-width: 900px) {
+  .header .brand {
+    flex: 0 0 160px;
+  }
+}
+@media (max-width: 620px) {
+  .header {
+    height: 80px;
+  }
+  .header .brand {
+    flex-basis: 140px;
+    width: 140px;
+    height: 74px;
+  }
+  .header .brand-logo {
+    width: 78px;
+    height: 50px;
+  }
+  .brand-doctor-name {
+    font-size: 12px;
+  }
+  .mobile-nav {
+    top: 80px;
+    max-height: calc(100dvh - 80px);
+  }
+  .hero-doctor-identity {
+    margin-top: 22px;
+  }
+}
+
+/* The hospital artwork has wide transparent margins. Crop its display frame
+   while keeping the original logo file intact. */
+.logo-doctor-name,
+.hero-doctor-identity {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+.header .brand {
+  gap: 0;
+}
+.header .brand-logo-nk {
+  width: 106px;
+  height: 64px;
+  object-fit: cover;
+  object-position: center;
+}
+.header .brand-doctor-name {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.footer-logo-wrap {
+  width: 194px;
+  height: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 1px;
+}
+.footer-logo.footer-logo-nk {
+  width: 145px;
+  height: 88px;
+  object-fit: cover;
+  object-position: center;
+}
+.footer-doctor-name {
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.admin-sidebar .admin-logo {
+  height: 132px !important;
+  min-height: 132px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px !important;
+}
+.admin-sidebar .admin-logo > img.admin-logo-nk {
+  width: 160px !important;
+  height: 100px !important;
+  object-fit: cover !important;
+  object-position: center;
+}
+.admin-doctor-name {
+  display: block;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.loader-logo-stage img.loader-logo-nk {
+  object-fit: cover;
+  object-position: center;
+}
+.loader-doctor-name {
+  margin-top: -13px;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.2;
+  text-align: center;
+}
+.hero-doctor-identity {
+  letter-spacing: 0.015em;
+}
+@media (max-width: 620px) {
+  .header .brand-logo-nk {
+    width: 86px;
+    height: 52px;
+  }
+  .header .brand-doctor-name {
+    font-size: 12px;
+  }
+  .footer-logo-wrap {
+    width: 174px;
+    height: 112px;
+  }
+  .footer-logo.footer-logo-nk {
+    width: 132px;
+    height: 83px;
+  }
+  .footer-doctor-name {
+    font-size: 14px;
+  }
+}
+@media print {
+  .print-letterhead-copy h1,
+  .print-summary-page-head strong {
+    font-family: Georgia, "Times New Roman", serif;
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+  }
+}
+
+/* One replacement wordmark: the original shield is cropped above the old
+   hospital lettering, then the doctor's name occupies that same logo slot. */
+.doctor-logo {
+  container-type: inline-size;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: transparent;
+  overflow: visible;
+}
+.doctor-logo-shield {
+  display: block;
+  flex: none;
+  width: 31.5%;
+  aspect-ratio: 630 / 733;
+  background-image: url("/assets/img/nk-hospital-logo.png");
+  background-repeat: no-repeat;
+  background-size: 317.5% auto;
+  background-position: center 34.2%;
+}
+.doctor-logo-wordmark {
+  display: block;
+  width: max-content;
+  height: auto;
+  margin-top: 5.5cqw;
+  color: currentColor;
+  font: 400 14.5cqw/1 "Times New Roman", Times, serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: scaleX(0.9);
+}
+.header .brand-logo.doctor-logo {
+  width: 150px;
+  height: auto;
+}
+.footer-logo-wrap {
+  width: 194px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.footer-logo.doctor-logo {
+  width: 190px;
+  height: auto;
+}
+.admin-sidebar .admin-logo {
+  height: 132px !important;
+  min-height: 132px !important;
+  display: grid;
+  place-items: center;
+}
+.admin-logo .admin-brand-logo.doctor-logo {
+  width: 194px;
+  height: auto;
+}
+.loader-logo-stage .loader-brand-logo.doctor-logo {
+  width: 210px;
+  height: auto;
+  color: var(--ink);
+  animation: logoBreathe 1.8s ease-in-out infinite;
+}
+.loader-logo-stage .doctor-logo-shield {
+  filter: brightness(0) saturate(100%) invert(17%) sepia(27%) saturate(2436%)
+    hue-rotate(179deg) brightness(91%) contrast(96%);
+}
+@media (max-width: 620px) {
+  .header .brand-logo.doctor-logo {
+    width: 132px;
+  }
+  .footer-logo-wrap {
+    width: 174px;
+    height: 104px;
+  }
+  .footer-logo.doctor-logo {
+    width: 170px;
+  }
+}
+@media print {
+  .admin-detail-print-sheet .doctor-logo {
+    color: #1a3a6b;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .admin-detail-print-sheet .doctor-logo-shield {
+    filter: brightness(0) saturate(100%) invert(17%) sepia(27%) saturate(2436%)
+      hue-rotate(179deg) brightness(91%) contrast(96%);
+  }
+  .print-letterhead-logo.doctor-logo {
+    width: 190px !important;
+    height: auto !important;
+  }
+  .print-summary-page-head .doctor-logo {
+    width: 150px !important;
+    height: auto !important;
+  }
+  .admin-detail-print-sheet .print-watermark-logo.doctor-logo {
+    width: 330px !important;
+    height: auto !important;
+  }
+}

@@ -46,7 +46,7 @@ import {
   SiteSettings,
 } from "@/lib/site-data";
 import { DoctorLoader } from "@/components/doctor-loader";
-import { practiceLogo } from "@/lib/brand";
+import { DoctorLogo } from "@/components/doctor-logo";
 import { AdminAiInsights } from "@/components/admin-ai-insights";
 import CkEditorField from "@/components/lazy-ckeditor-field";
 import { AppointmentReport } from "@/components/appointment-report";
@@ -304,11 +304,10 @@ export default function Admin() {
     <section className="admin-shell">
       <aside className={`admin-sidebar ${menuOpen ? "open" : ""}`}>
         <div className="admin-logo">
-          <Image
-            src={practiceLogo(settings.logo_url)}
-            width={220}
-            height={120}
-            alt={settings.doctor_name}
+          <DoctorLogo
+            className="admin-brand-logo"
+            logoUrl={settings.logo_url}
+            doctorName={settings.doctor_name}
           />
           <button onClick={() => setMenuOpen(false)}>
             <X />
@@ -663,17 +662,17 @@ function Appointments({
         </button>
         <div className="admin-detail-print-sheet">
           <div className="print-watermark" aria-hidden="true">
-            <img
-              src={practiceLogo(settings.logo_url)}
-              alt=""
+            <DoctorLogo
               className="print-watermark-logo"
+              logoUrl={settings.logo_url}
+              doctorName={settings.doctor_name}
             />
           </div>
           <div className="print-letterhead">
-            <img
-              src={practiceLogo(settings.logo_url)}
-              alt={settings.doctor_name}
+            <DoctorLogo
               className="print-letterhead-logo"
+              logoUrl={settings.logo_url}
+              doctorName={settings.doctor_name}
             />
             <div className="print-letterhead-copy">
               <h1>{settings.doctor_name}</h1>
@@ -795,9 +794,10 @@ function Appointments({
             {detailItem.pre_diagnosis_report && (
               <section className="print-detailed-summary">
                 <div className="print-summary-page-head">
-                  <img
-                    src={practiceLogo(settings.logo_url)}
-                    alt={settings.doctor_name}
+                  <DoctorLogo
+                    className="print-summary-logo"
+                    logoUrl={settings.logo_url}
+                    doctorName={settings.doctor_name}
                   />
                   <div>
                     <strong>{settings.doctor_name}</strong>

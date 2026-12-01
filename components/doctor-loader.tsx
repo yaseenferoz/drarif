@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { DoctorLogo } from "./doctor-logo";
 
 export function DoctorLoader() {
   return (
@@ -6,10 +6,10 @@ export function DoctorLoader() {
       <div className="doctor-loader-aurora" />
       <section className="doctor-loader-card">
         <div className="loader-heading">
-          <span className="loader-kicker">DR. ARIF RAZA</span>
+          <span className="loader-kicker">SPECIALIST DIGESTIVE CARE</span>
           <span>Gastrointestinal · HPB · Laparoscopic surgery</span>
         </div>
-        <div className="loader-logo-stage" aria-hidden="true"><span/><Image src="/assets/img/nk-hospital-logo.png" width={230} height={160} alt="" priority/></div>
+        <div className="loader-logo-stage" aria-hidden="true"><span/><DoctorLogo className="loader-brand-logo" logoUrl="/assets/img/nk-hospital-logo.png" doctorName="Dr. Arif Raza" priority/></div>
         <div className="loader-copy"><strong>Preparing your care experience</strong><small>Secure appointments, specialist information and clinic updates</small></div>
         <div className="loader-progress"><span /></div>
       </section>
