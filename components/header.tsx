@@ -15,6 +15,7 @@ import { site } from "@/lib/site-data";
 import { useContent } from "./content-provider";
 import { useUserRole } from "@/lib/use-user-role";
 import { DoctorLogo } from "./doctor-logo";
+import { useLocale } from "./locale-provider";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -23,6 +24,7 @@ export function Header() {
   );
   const path = usePathname();
   const { navigation, settings, treatments, articles, pages } = useContent();
+  const { locale, setLocale, t } = useLocale();
   const { role } = useUserRole();
   const links = navigation
     .filter((item) => item.location === "header" && item.visible)
@@ -40,9 +42,25 @@ export function Header() {
     <>
       <div className="topbar">
         <div className="shell topbar-inner">
-          <span>Advanced digestive surgery · Kalaburagi</span>
+          <span>{t("Advanced digestive surgery · Kalaburagi")}</span>
           <div>
-            <span className="topbar-hours">Mon–Sat · 8 AM–8 PM · Emergency 24/7</span>
+            <label className="language-picker">
+              <span className="visually-hidden">{t("Select language")}</span>
+              <select
+                aria-label={t("Select language")}
+                value={locale}
+                onChange={(event) =>
+                  setLocale(event.target.value as "en" | "kn" | "ur")
+                }
+              >
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="ur">اردو</option>
+              </select>
+            </label>
+            <span className="topbar-hours">
+              {t("Mon–Sat · 8 AM–8 PM · Emergency 24/7")}
+            </span>
             <a href={`tel:${site.phoneHref}`}>
               <Phone size={14} /> {site.phone}
             </a>
@@ -51,7 +69,7 @@ export function Header() {
       </div>
       <header className="header">
         <div className="shell header-inner">
-          <Link href="/" className="brand" aria-label="Dr. Arif Raza home">
+          <Link href="/" className="brand" aria-label={`${t("Home")} · Dr. Arif Raza`}>
             <DoctorLogo
               className="brand-logo"
               logoUrl={settings.logo_url}
@@ -59,7 +77,7 @@ export function Header() {
               priority
             />
           </Link>
-          <nav className="nav" aria-label="Main navigation">
+          <nav className="nav" aria-label={t("Main navigation")}>
             {links.map((item) => {
               const inferredPage = pages.find(
                 (page) =>
@@ -78,7 +96,7 @@ export function Header() {
               return children ? (
                 <div className="nav-menu" key={`${item.label}-${item.href}`}>
                   <Link className={active ? "active" : ""} href={href}>
-                    {item.label}
+                    {t(item.label)}
                     <ChevronDown size={14} />
                   </Link>
                   <div className="nav-dropdown">
@@ -88,11 +106,11 @@ export function Header() {
                         href={child.href}
                         key={child.href}
                       >
-                        {child.label}
+                        {t(child.label)}
                       </Link>
                     ))}
                     <Link className="nav-dropdown-all" href={href}>
-                      View all {item.label.toLowerCase()}
+                      {t(`View all ${item.label.toLowerCase()}`)}
                     </Link>
                   </div>
                 </div>
@@ -102,7 +120,7 @@ export function Header() {
                   href={href}
                   key={`${item.label}-${item.href}`}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               );
             })}
@@ -112,14 +130,14 @@ export function Header() {
               className="icon-link"
               href={accountHref}
               aria-label={
-                role === "admin" ? "Admin dashboard" : "Patient portal"
+                role === "admin" ? t("Admin dashboard") : t("Patient portal")
               }
-              title={role === "admin" ? "Admin dashboard" : "Patient portal"}
+              title={role === "admin" ? t("Admin dashboard") : t("Patient portal")}
             >
               <CircleUserRound size={21} />
             </Link>
             <Link className="button button-small" href="/booking">
-              <CalendarDays size={17} /> Book visit
+              <CalendarDays size={17} /> {t("Book visit")}
             </Link>
             <button
               className="menu-toggle"
@@ -127,7 +145,7 @@ export function Header() {
                 setOpen((current) => !current);
                 if (open) setMobileExpanded({});
               }}
-              aria-label="Toggle menu"
+              aria-label={t("Toggle menu")}
             >
               {open ? <X /> : <Menu />}
             </button>
@@ -159,7 +177,7 @@ export function Header() {
                           onClick={() => setOpen(false)}
                           href={href}
                         >
-                          {item.label}
+                          {t(item.label)}
                         </Link>
                         <button
                           type="button"
@@ -183,7 +201,7 @@ export function Header() {
                             href={child.href}
                             key={child.href}
                           >
-                            {child.label}
+                            {t(child.label)}
                           </Link>
                         ))}
                     </>
@@ -193,7 +211,7 @@ export function Header() {
                       onClick={() => setOpen(false)}
                       href={href}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   )}
                 </div>
@@ -204,14 +222,14 @@ export function Header() {
               onClick={() => setOpen(false)}
               href={accountHref}
             >
-              {role === "admin" ? "Admin dashboard" : "Patient portal"}
+              {role === "admin" ? t("Admin dashboard") : t("Patient portal")}
             </Link>
             <Link
               className={path.startsWith("/booking") ? "mobile-active" : ""}
               onClick={() => setOpen(false)}
               href="/booking"
             >
-              Book appointment
+              {t("Book appointment")}
             </Link>
           </nav>
         )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarDays, Check, LockKeyhole } from "./icons";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { PreConsultationAssistant } from "@/components/pre-consultation-assistant";
+import { useLocale } from "@/components/locale-provider";
 
 function notifyWhatsApp(
   event: "booking_created",
@@ -26,6 +27,7 @@ export function BookingForm({
   showPrecheck?: boolean;
 }) {
   const [userId, setUserId] = useState<string | null>(null);
+  const {t}=useLocale();
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">(
     "idle",
   );
@@ -86,8 +88,8 @@ export function BookingForm({
         setErrorMessage(
           error.code === "23505" ||
             /active appointment|already exists|duplicate/i.test(error.message)
-            ? "An active appointment already exists for this name and mobile number. Please wait until it is completed or cancelled before booking again."
-            : "We couldn’t save your request. Please try again or call the clinic directly.",
+            ? t("An active appointment already exists for this name and mobile number. Please wait until it is completed or cancelled before booking again.")
+              : t("We couldn’t save your request. Please try again or call the clinic directly."),
         );
         setStatus("error");
         return;
@@ -118,16 +120,15 @@ export function BookingForm({
   if (activeAppointment && (!compact || showPrecheck))
     return (
       <div className="booking-in-progress">
-        <span className="eyebrow">APPOINTMENT IN PROGRESS</span>
-        <h2>Your request is already with the clinic.</h2>
+        <span className="eyebrow">{t("APPOINTMENT IN PROGRESS")}</span>
+        <h2>{t("Your request is already with the clinic.")}</h2>
         <p>
-          You have an active appointment request for{" "}
-          <strong>{activeAppointment.appointment_date}</strong>. Please wait for
-          the clinic team to confirm or complete it before creating another
-          request.
+          {t("You have an active appointment request for")}{" "}
+          <strong>{activeAppointment.appointment_date}</strong>.{" "}
+          {t("Please wait for the clinic team to confirm or complete it before creating another request.")}
         </p>
         <Link className="button" href="/portal">
-          View appointment status
+          {t("View appointment status")}
         </Link>
       </div>
     );
@@ -137,10 +138,10 @@ export function BookingForm({
         <span>
           <Check />
         </span>
-        <h3>Request received</h3>
-        <p>The clinic team will call you to confirm the date and time.</p>
+        <h3>{t("Request received")}</h3>
+        <p>{t("The clinic team will call you to confirm the date and time.")}</p>
         <button className="text-button" onClick={() => setStatus("idle")}>
-          Book another appointment
+          {t("Book another appointment")}
         </button>
       </div>
     );
@@ -158,26 +159,25 @@ export function BookingForm({
     >
       {!compact && (
         <div className="form-intro">
-          <span className="eyebrow">APPOINTMENT REQUEST</span>
-          <h2>Tell us how we can help.</h2>
+          <span className="eyebrow">{t("APPOINTMENT REQUEST")}</span>
+          <h2>{t("Tell us how we can help.")}</h2>
           <p>
-            Requests are reviewed during clinic hours. Your appointment is
-            confirmed only after our team calls you.
+            {t("Requests are reviewed during clinic hours. Your appointment is confirmed only after our team calls you.")}
           </p>
         </div>
       )}
       <div className="form-grid">
         <label>
-          Full name
+          {t("Full name")}
           <input
             name="full_name"
-            placeholder="Patient's full name"
+            placeholder={t("Patient's full name")}
             required
             maxLength={100}
           />
         </label>
         <label>
-          Mobile number
+          {t("Mobile number")}
           <input
             name="mobile_number"
             placeholder="10-digit mobile number"
@@ -196,7 +196,7 @@ export function BookingForm({
           />
         </label>
         <label>
-          Email <small>optional</small>
+          {t("Email")} <small>{t("optional")}</small>
           <input
             type="email"
             name="email"
@@ -205,19 +205,19 @@ export function BookingForm({
           />
         </label>
         <label>
-          Consultation type
+          {t("Consultation type")}
           <select name="consultation_type" required defaultValue="">
             <option value="" disabled>
-              Select visit type
+              {t("Select visit type")}
             </option>
-            <option>New consultation</option>
-            <option>Follow-up</option>
-            <option>Second opinion</option>
-            <option>Report review</option>
+            <option value="New consultation">{t("New consultation")}</option>
+            <option value="Follow-up">{t("Follow-up")}</option>
+            <option value="Second opinion">{t("Second opinion")}</option>
+            <option value="Report review">{t("Report review")}</option>
           </select>
         </label>
         <label>
-          Preferred date
+          {t("Preferred date")}
           <input
             type="date"
             name="appointment_date"
@@ -226,22 +226,22 @@ export function BookingForm({
           />
         </label>
         <label>
-          Preferred time
+          {t("Preferred time")}
           <select name="preferred_time" required defaultValue="">
             <option value="" disabled>
-              Select a time window
+              {t("Select a time window")}
             </option>
-            <option>Morning</option>
-            <option>Afternoon</option>
-            <option>Evening</option>
+            <option value="Morning">{t("Morning")}</option>
+            <option value="Afternoon">{t("Afternoon")}</option>
+            <option value="Evening">{t("Evening")}</option>
           </select>
         </label>
         <label className="full">
-          Symptoms or report details
+          {t("Symptoms or report details")}
           <textarea
             name="symptoms"
             rows={4}
-            placeholder="Briefly describe the concern"
+            placeholder={t("Briefly describe the concern")}
             required
             maxLength={1000}
           />
@@ -249,7 +249,7 @@ export function BookingForm({
       </div>
       {showPrecheck && (
         <label className="full precheck-toggle">
-          Pre-check summary <small>optional</small>
+          {t("Pre-check summary")} <small>{t("optional")}</small>
           <select
             disabled={!precheckReady}
             value={precheckEnabled ? "enabled" : "disabled"}
@@ -265,16 +265,15 @@ export function BookingForm({
             <option value="disabled">
               {precheckReady
                 ? "Disabled"
-                : "Complete the required details above first"}
+                : t("Complete the required details above first")}
             </option>
             <option value="enabled">
-              Enabled — ask questions before sending
+              {t("Enabled — ask questions before sending")}
             </option>
           </select>
           {!precheckReady && (
             <small className="precheck-hint">
-              Enter a valid name, mobile number, consultation type, date, time
-              and concern to start the assistant.
+              {t("Enter a valid name, mobile number, consultation type, date, time and concern to start the assistant.")}
             </small>
           )}
         </label>
@@ -285,14 +284,14 @@ export function BookingForm({
       {status === "error" && <p className="form-error">{errorMessage}</p>}
       <button className="button form-submit" disabled={status === "saving"}>
         <CalendarDays size={19} />
-        {status === "saving" ? "Sending request…" : "Request appointment"}
+        {status === "saving" ? t("Sending request…") : t("Request appointment")}
       </button>
       <p className="form-note">
         <LockKeyhole size={14} />
         {isSupabaseConfigured
-          ? "Your request is stored securely."
-          : "Demo mode: saved in this browser until Supabase is connected."}{" "}
-        {!userId && <Link href="/login">Sign in</Link>}
+          ? t("Your request is stored securely.")
+          : t("Demo mode: saved in this browser until Supabase is connected.")}{" "}
+        {!userId && <Link href="/login">{t("Sign in")}</Link>}
       </p>
     </form>
   );

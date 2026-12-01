@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap");
 
 :root {
   --ink: #002247;
@@ -212,6 +212,45 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+}
+.language-picker select {
+  max-width: 104px;
+  padding: 3px 20px 3px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: #002247;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.language-picker option {
+  background: #fff;
+  color: #002247;
+}
+html[lang="kn-IN"] body {
+  font-family: "Noto Sans Kannada", "DM Sans", sans-serif;
+}
+html[lang="ur"] body {
+  font-family: "Noto Nastaliq Urdu", "DM Sans", sans-serif;
+}
+html[dir="rtl"] .language-picker select {
+  direction: rtl;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .topbar-hours {
   margin-right: 26px;

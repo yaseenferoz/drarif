@@ -1,6 +1,7 @@
 "use client";
 
 import { useContent } from "./content-provider";
+import { useLocale } from "./locale-provider";
 
 export function HomeHeroCopy(){
   const { page, settings } = useContent();
@@ -36,12 +37,13 @@ export function LegalPageCopy({pageKey}:{pageKey:"privacy"|"terms"}){
 }
 
 export function ClinicDetails({mode}:{mode:"contact"|"booking"}){
+  const {t}=useLocale();
   const {settings}=useContent();
-  if(mode==="booking")return <><div className="mini-contact"><span className="contact-symbol">☎</span><div><small>Direct booking</small><a href={`tel:${settings.phone.replace(/\s/g,"")}`}>{settings.phone}</a></div></div><div className="mini-contact" style={{marginTop:22}}><span className="contact-symbol">◷</span><div><small>Consultation hours</small><a>{settings.hours}</a></div></div></>;
+  if(mode==="booking")return <><div className="mini-contact"><span className="contact-symbol">☎</span><div><small>{t("Direct booking")}</small><a href={`tel:${settings.phone.replace(/\s/g,"")}`}>{settings.phone}</a></div></div><div className="mini-contact" style={{marginTop:22}}><span className="contact-symbol">◷</span><div><small>{t("Consultation hours")}</small><a>{settings.hours}</a></div></div></>;
   return <div className="contact-cards">
-    <a className="contact-card" href={`tel:${settings.phone.replace(/\s/g,"")}`}><span className="contact-symbol">☎</span><div><small>Appointment desk</small><strong>{settings.phone}</strong></div></a>
-    <a className="contact-card" href={`mailto:${settings.email}`}><span className="contact-symbol">✉</span><div><small>Email</small><strong>{settings.email}</strong></div></a>
-    <div className="contact-card"><span className="contact-symbol">⌖</span><div><small>Hospital</small><strong>{settings.hospital}, {settings.location}</strong></div></div>
-    <div className="contact-card"><span className="contact-symbol">◷</span><div><small>Consultation hours</small><strong>{settings.hours}</strong></div></div>
+    <a className="contact-card" href={`tel:${settings.phone.replace(/\s/g,"")}`}><span className="contact-symbol">☎</span><div><small>{t("Appointment desk")}</small><strong>{settings.phone}</strong></div></a>
+    <a className="contact-card" href={`mailto:${settings.email}`}><span className="contact-symbol">✉</span><div><small>{t("Email")}</small><strong>{settings.email}</strong></div></a>
+    <div className="contact-card"><span className="contact-symbol">⌖</span><div><small>{t("Hospital")}</small><strong>{settings.hospital}, {settings.location}</strong></div></div>
+    <div className="contact-card"><span className="contact-symbol">◷</span><div><small>{t("Consultation hours")}</small><strong>{settings.hours}</strong></div></div>
   </div>;
 }

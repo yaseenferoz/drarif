@@ -8,6 +8,8 @@ import {
   Article, GalleryItem, NavigationItem, SitePage, SiteSettings, Treatment
 } from "@/lib/site-data";
 import { getSupabase } from "@/lib/supabase";
+import { useLocale } from "@/components/locale-provider";
+import { localizeValue } from "@/lib/localization";
 
 type ContentState = {
   treatments: Treatment[]; articles: Article[]; pages: SitePage[]; navigation: NavigationItem[];
@@ -22,6 +24,7 @@ const ContentContext = createContext<ContentState>({
 
 export function ContentProvider({children}:{children:ReactNode}) {
   const pathname=usePathname();
+  const {locale}=useLocale();
   const [treatments,setTreatments]=useState(defaultsTreatments);
   const [articles,setArticles]=useState(defaultsArticles);
   const [pages,setPages]=useState(defaultPages);
@@ -59,7 +62,12 @@ export function ContentProvider({children}:{children:ReactNode}) {
     setLoading(false);
   }
   useEffect(()=>{refresh()},[pathname]);
-  const page=(key:string)=>pages.find(p=>p.page_key===key) || defaultPages.find(p=>p.page_key===key) || defaultPages[0];
-  return <ContentContext.Provider value={{treatments,articles,pages,navigation,gallery,settings,loading,refresh,page}}>{children}</ContentContext.Provider>;
+  const localizedTreatments=localizeValue(treatments,locale);
+  const localizedArticles=localizeValue(articles,locale);
+  const localizedPages=localizeValue(pages,locale);
+  const localizedGallery=localizeValue(gallery,locale);
+  const localizedSettings=localizeValue(settings,locale);
+  const page=(key:string)=>localizedPages.find(p=>p.page_key===key) || localizeValue(defaultPages.find(p=>p.page_key===key) || defaultPages[0],locale);
+  return <ContentContext.Provider value={{treatments:localizedTreatments,articles:localizedArticles,pages:localizedPages,navigation,gallery:localizedGallery,settings:localizedSettings,loading,refresh,page}}>{children}</ContentContext.Provider>;
 }
 export const useContent=()=>useContext(ContentContext);

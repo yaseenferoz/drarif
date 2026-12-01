@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "./icons";
 import { useContent } from "./content-provider";
 import { DoctorLogo } from "./doctor-logo";
+import { useLocale } from "./locale-provider";
 
 export function Footer() {
+  const { t } = useLocale();
   const { settings, navigation } = useContent();
   const footerLinks = navigation
     .filter((item) => item.location === "footer" && item.visible)
@@ -27,7 +29,7 @@ export function Footer() {
                 doctorName={settings.doctor_name}
               />
             </span>
-            <small>Specialist digestive care</small>
+            <small>{t("Specialist digestive care")}</small>
           </div>
           <p>
             {settings.credentials}, offering considered, evidence-based care in{" "}
@@ -35,16 +37,16 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <h3>Explore</h3>
+          <h3>{t("Explore")}</h3>
           {links.map((item) => (
             <Link href={item.href} key={`${item.label}-${item.href}`}>
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
-          <Link href="/booking">Book appointment</Link>
+          <Link href="/booking">{t("Book appointment")}</Link>
         </div>
         <div>
-          <h3>Visit</h3>
+          <h3>{t("Visit")}</h3>
           <p>
             <MapPin size={16} />
             {settings.hospital}, {settings.location}
@@ -61,7 +63,7 @@ export function Footer() {
             className="footer-socials"
             aria-label="Dr. Arif Raza social links"
           >
-            <span>Connect</span>
+            <span>{t("Connect")}</span>
             <div>
               <a
                 href="https://www.instagram.com/dr.raza.gastro/?hl=en"
@@ -91,25 +93,24 @@ export function Footer() {
           </div>
         </div>
         <div className="footer-callout">
-          <span>Need an appointment?</span>
-          <strong>Speak with our care team.</strong>
+          <span>{t("Need an appointment?")}</span>
+          <strong>{t("Speak with our care team.")}</strong>
           <a
             className="button button-light"
             href={`tel:${settings.phone.replace(/\s/g, "")}`}
           >
-            Call clinic
+            {t("Call clinic")}
           </a>
         </div>
       </div>
       <div className="shell footer-bottom">
         <span>
-          © 2026 Dr. Arif Raza · Patient education only; not a substitute for
-          consultation.
+          © 2026 Dr. Arif Raza · {t("Patient education only; not a substitute for consultation.")}
         </span>
         <div>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/admin">Admin</Link>
+          <Link href="/privacy">{t("Privacy")}</Link>
+          <Link href="/terms">{t("Terms")}</Link>
+          <Link href="/admin">{t("Admin")}</Link>
         </div>
       </div>
     </footer>
