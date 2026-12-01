@@ -117,15 +117,15 @@ where not exists(select 1 from public.navigation_items);
 
 insert into public.gallery_items(title,caption,image_url,category,sort_order,published)
 select * from (values
-('Specialist consultation','Clear guidance for digestive and surgical concerns.','/assets/img/aboutarif.png','Clinic',1,true),
-('Advanced laparoscopic care','Modern keyhole surgery for suitable conditions.','/assets/img/service/laprosocopic.png','Treatments',2,true),
-('GI cancer care','Coordinated planning for complex gastrointestinal cancers.','/assets/img/team/gicancer.png','Treatments',3,true),
-('Digestive health education','Practical information patients can understand and use.','/assets/img/lifestyle.png','Education',4,true)
+('Dr. Arif Raza','Consultant GI, HPB and laparoscopic surgeon.','/gallery/featured/dr-arif-about.webp','Doctor',1,true),
+('In the operating room','Dr. Arif and the surgical team at work.','/gallery/featured/surgery-team.webp','Surgery',2,true),
+('Operating theatre','NK Hospital operating theatre.','/gallery/featured/hospital-operating-room.webp','Facilities',3,true),
+('Hospital reception','Reception at NK Hospital.','/gallery/featured/hospital-reception.webp','Facilities',4,true)
 ) as seed(title,caption,image_url,category,sort_order,published)
 where not exists(select 1 from public.gallery_items);
 
 insert into public.site_settings(key,value) values
-('general','{"logo_url":"/assets/img/nk-hospital-logo.png","doctor_name":"Dr. Arif Raza","credentials":"Consultant GI, HPB, GI Oncology & Advanced Laparoscopic Surgeon","phone":"+91 91879 66771","email":"dr.raza@nkhospital.in","hospital":"NK Hospital","location":"NK Nagar, opposite Shor Gumbad, Jaferabad, Kalaburagi, Karnataka 585103","hours":"Mon – Sat: 8:00 AM – 8:00 PM · Emergency: 24/7"}')
+('general','{"logo_url":"/assets/img/nk-hospital-logo.png","doctor_name":"Dr. Arif Raza","credentials":"Consultant GI, HPB, GI Oncology & Advanced Laparoscopic Surgeon","phone":"+91 99015 73323","email":"dr.raza@nkhospital.com","hospital":"NK Hospital","location":"NK Nagar, opposite Shor Gumbad, Jaferabad, Kalaburagi, Karnataka 585103","hours":"Mon – Sat: 8:00 AM – 8:00 PM · Emergency: 24/7"}')
 on conflict(key) do nothing;
 
 -- Promote the exact authentication account. This deliberately fails instead

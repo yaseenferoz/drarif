@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SiteChrome } from "@/components/site-chrome";
+import { site } from "@/lib/site-data";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://drarif.vercel.app";
@@ -76,8 +77,8 @@ export default function RootLayout({
     description:
       "Gastrointestinal, GI oncology, HPB and advanced laparoscopic surgeon in Kalaburagi.",
     medicalSpecialty: ["Gastroenterology", "Surgery", "Oncology"],
-    telephone: "+91 91879 66771",
-    email: "dr.raza@nkhospital.in",
+    telephone: site.phone,
+    email: site.email,
     address: {
       "@type": "PostalAddress",
       streetAddress: "NK Nagar, opposite Shor Gumbad, Jaferabad",

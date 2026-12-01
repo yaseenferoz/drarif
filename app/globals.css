@@ -2481,9 +2481,13 @@ img {
   }
   .print-letterhead-logo {
     display: block !important;
-    width: 170px !important;
-    height: 70px !important;
+    width: 190px !important;
+    height: 110px !important;
     object-fit: contain;
+  }
+  .print-letterhead-logo[src$="nk-hospital-logo.png"] {
+    object-fit: cover;
+    object-position: center;
   }
   .print-letterhead-copy h1 {
     margin: 0 0 5px;
@@ -2588,9 +2592,13 @@ img {
     margin-bottom: 18px;
   }
   .print-summary-page-head img {
-    width: 130px !important;
-    height: 48px !important;
+    width: 150px !important;
+    height: 90px !important;
     object-fit: contain;
+  }
+  .print-summary-page-head img[src$="nk-hospital-logo.png"] {
+    object-fit: cover;
+    object-position: center;
   }
   .print-summary-page-head strong,
   .print-summary-page-head small {
@@ -2699,6 +2707,7 @@ img {
     display: none !important;
   }
 }
+
 .editor-head {
   display: flex;
   align-items: center;
@@ -6635,4 +6644,140 @@ body {
     visibility: visible !important;
     max-width: none !important;
   }
+}
+
+/* Match the footer to the current NK Hospital header surface. */
+.story-main img,
+.about-photo img,
+.article-image img[src*="dr-arif-"],
+.detail-image img[src*="dr-arif-"] {
+  object-position: center top;
+}
+.footer {
+  background: rgba(0, 34, 71, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.footer p,
+.footer-callout span,
+.footer-bottom {
+  color: #bdcede;
+}
+.footer-callout {
+  background: #0d335e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Admin portal uses the same navy, gold and pale blue as the public site. */
+.admin-page-root {
+  background: linear-gradient(180deg, #f7f9fc, var(--pale));
+}
+.admin-shell {
+  background: transparent;
+}
+.admin-sidebar {
+  background: var(--ink);
+  border-right: 1px solid rgba(201, 162, 39, 0.24);
+  box-shadow: 12px 0 36px rgba(0, 34, 71, 0.1);
+}
+.admin-sidebar:before {
+  background: radial-gradient(circle at 18% 0%, rgba(201, 162, 39, 0.12), transparent 30%);
+}
+.admin-sidebar .admin-logo {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.admin-sidebar .admin-logo > img {
+  filter: brightness(0) invert(1) !important;
+}
+.admin-label {
+  color: #e7c95f;
+}
+.admin-sidebar nav button,
+.admin-sidebar-bottom button,
+.admin-sidebar-bottom a {
+  color: #d5dfed;
+}
+.admin-sidebar nav button:hover,
+.admin-sidebar nav button.active,
+.admin-sidebar-bottom button:hover,
+.admin-sidebar-bottom a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(201, 162, 39, 0.3);
+  color: #fff;
+}
+.admin-sidebar nav button.active svg {
+  color: #e7c95f;
+}
+.admin-sidebar-bottom {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+.admin-top {
+  background: #fff;
+  border-bottom-color: var(--line);
+  box-shadow: 0 10px 28px rgba(0, 34, 71, 0.04);
+}
+.admin-welcome,
+.admin-detail-head {
+  background: linear-gradient(120deg, var(--ink), var(--teal));
+  box-shadow: 0 24px 60px rgba(0, 34, 71, 0.16);
+}
+.admin-welcome p,
+.admin-detail-head p {
+  color: #dce6f2;
+}
+.admin-welcome .button {
+  background: var(--mint);
+  color: var(--ink);
+}
+.admin-welcome .button:hover {
+  background: #dfbd4b;
+}
+.admin-stat-grid article > span {
+  background: #fff7df;
+  color: #8c6b0b;
+}
+.admin-panel,
+.admin-stat-grid article,
+.admin-ai-insights {
+  border-color: var(--line);
+  box-shadow: 0 18px 50px rgba(0, 34, 71, 0.06);
+}
+.editor-card,
+.appointment-filters,
+.admin-ai-result,
+.admin-ai-block {
+  background: #f7f9fc;
+}
+.admin-ai-block-lead {
+  background: linear-gradient(120deg, var(--ink), var(--teal));
+}
+.admin-ai-block-lead h3 {
+  color: #e7c95f;
+}
+.admin-ai-block-lead p,
+.admin-ai-block-lead li {
+  color: #e2eaf4;
+}
+.admin-ai-source i {
+  background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.16);
+}
+.admin-form label > span {
+  color: var(--teal);
+}
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
+  border-color: var(--line);
+}
+.admin-detail-shell {
+  background: var(--pale);
+}
+.admin-detail-fields div,
+.admin-readable-report .report-speaker.patient {
+  background: #f7f9fc;
 }

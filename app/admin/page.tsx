@@ -34,6 +34,10 @@ import {
   defaultNavigation,
   defaultPages,
   defaultSettings,
+  isLegacyGalleryImage,
+  withCurrentContact,
+  withCurrentGalleryPage,
+  withProvidedImage,
   articles as defaultArticles,
   treatments as defaultTreatments,
   GalleryItem,
@@ -234,33 +238,35 @@ export default function Admin() {
     const articleRows = results[2].data || [];
     setTreatments([
       ...defaultTreatments.map(
-        (item) => treatmentRows.find((row) => row.slug === item.slug) || item,
+        (item) => withProvidedImage(treatmentRows.find((row) => row.slug === item.slug) || item),
       ),
       ...treatmentRows.filter(
         (row) => !defaultTreatments.some((item) => item.slug === row.slug),
-      ),
+      ).map(withProvidedImage),
     ]);
     setArticles([
       ...defaultArticles.map(
-        (item) => articleRows.find((row) => row.slug === item.slug) || item,
+        (item) => withProvidedImage(articleRows.find((row) => row.slug === item.slug) || item),
       ),
       ...articleRows.filter(
         (row) => !defaultArticles.some((item) => item.slug === row.slug),
-      ),
+      ).map(withProvidedImage),
     ]);
-    if (results[3].data?.length) setPages(results[3].data);
+    if (results[3].data?.length) setPages(results[3].data.map(withCurrentGalleryPage));
     if (results[4].data?.length) setNavigation(results[4].data);
-    const galleryRows = results[5].data || [];
+    const galleryRows = (results[5].data || []).filter(
+      (row) => !isLegacyGalleryImage(row.image_url, row.title),
+    );
     if (galleryRows.length)
       setGallery([
-        ...galleryRows,
-        ...defaultGallery.filter(
+        ...defaultGallery,
+        ...galleryRows.filter(
           (item) =>
-            !galleryRows.some((row) => row.image_url === item.image_url),
+            !defaultGallery.some((row) => row.image_url === item.image_url),
         ),
       ]);
     if (results[6].data?.value)
-      setSettings({ ...defaultSettings, ...results[6].data.value });
+      setSettings(withCurrentContact({ ...defaultSettings, ...results[6].data.value }));
     const queryErrors = results
       .map((result, index) =>
         result.error ? `${queries[index]}: ${result.error.message}` : "",
@@ -1976,7 +1982,7 @@ function GalleryManager({
             }
           >
             <div className="gallery-admin-image">
-              <Image src={item.image_url} fill alt={item.title} />
+              <Image src={item.image_url} fill alt={item.title} style={{ objectPosition: item.category === "Doctor" ? "center top" : "center" }} />
             </div>
             <div>
               <span>{item.category}</span>

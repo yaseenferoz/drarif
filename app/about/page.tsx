@@ -19,7 +19,7 @@ export default function About() {
         <div className="shell about-grid">
           <div className="about-photo">
             <Image
-              src="/assets/img/aboutarif.png"
+              src="/gallery/featured/dr-arif-about.webp"
               alt="Dr. Arif Raza"
               fill
               priority
