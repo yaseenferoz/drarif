@@ -7002,7 +7002,7 @@ body {
   transform: scaleX(0.9);
 }
 .header .brand-logo.doctor-logo {
-  width: 150px;
+  width: 112px;
   height: auto;
 }
 .footer-logo-wrap {
@@ -7038,7 +7038,7 @@ body {
 }
 @media (max-width: 620px) {
   .header .brand-logo.doctor-logo {
-    width: 132px;
+    width: 100px;
   }
   .footer-logo-wrap {
     width: 174px;
