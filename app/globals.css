@@ -669,6 +669,21 @@ html[dir="rtl"] .language-picker select {
   position: relative;
   background: var(--pale);
 }
+.card-image img,
+.treatment-card-video {
+  object-fit: cover;
+}
+.treatment-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .treatment-card-video {
+    display: none;
+  }
+}
 .card-body {
   padding: 25px;
 }
@@ -2128,7 +2143,7 @@ html[dir="rtl"] .language-picker select {
   position: relative;
   background: var(--pale);
 }
-.public-gallery article span {
+.public-gallery article > span {
   display: block;
   margin: 18px 8px 0;
   color: var(--teal);
@@ -2156,7 +2171,7 @@ html[dir="rtl"] .language-picker select {
   overflow: hidden;
   position: relative;
   background: var(--pale);
-  cursor: zoom-in;
+  cursor: pointer;
   padding: 0;
 }
 .gallery-image-button img {
@@ -2164,6 +2179,30 @@ html[dir="rtl"] .language-picker select {
 }
 .gallery-image-button:hover img {
   transform: scale(1.045);
+}
+.gallery-play-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(3, 35, 42, 0.82);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.gallery-image-button:hover .gallery-play-indicator {
+  background: var(--teal);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.gallery-image-button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
 }
 .gallery-lightbox {
   position: fixed;
@@ -2192,6 +2231,12 @@ html[dir="rtl"] .language-picker select {
 }
 .gallery-lightbox-image img {
   object-fit: contain;
+}
+.gallery-lightbox-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #081d22;
 }
 .gallery-lightbox-copy {
   padding: 18px 24px 22px;
@@ -7082,14 +7127,14 @@ body {
   height: auto;
 }
 .footer-logo-wrap {
-  width: 194px;
-  height: 116px;
+  width: 140px;
+  height: 82px;
   display: grid;
   place-items: center;
   padding: 0;
 }
 .footer-logo.doctor-logo {
-  width: 190px;
+  width: 132px;
   height: auto;
 }
 .admin-sidebar .admin-logo {
@@ -7117,11 +7162,11 @@ body {
     width: 100px;
   }
   .footer-logo-wrap {
-    width: 174px;
-    height: 104px;
+    width: 128px;
+    height: 76px;
   }
   .footer-logo.doctor-logo {
-    width: 170px;
+    width: 120px;
   }
 }
 @media print {

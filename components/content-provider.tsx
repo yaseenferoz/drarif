@@ -4,7 +4,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 import { usePathname } from "next/navigation";
 import {
   articles as defaultsArticles, treatments as defaultsTreatments, defaultGallery, defaultNavigation,
-  defaultPages, defaultSettings, isLegacyGalleryImage, withCurrentContact, withCurrentGalleryPage, withProvidedImage,
+  defaultPages, defaultSettings, isLegacyGalleryImage, withCurrentContact, withCurrentGalleryPage, withProvidedImage, withProvidedTreatmentVideo,
   Article, GalleryItem, NavigationItem, SitePage, SiteSettings, Treatment
 } from "@/lib/site-data";
 import { getSupabase } from "@/lib/supabase";
@@ -43,7 +43,7 @@ export function ContentProvider({children}:{children:ReactNode}) {
         supabase.from("gallery_items").select("*").eq("published",true).order("sort_order"),
         supabase.from("site_settings").select("*").eq("key","general").maybeSingle()
       ]);
-      if(t.data?.length){const normalized=t.data.map(withProvidedImage);const bySlug=new Map(normalized.map(row=>[row.slug,row]));setTreatments([...defaultsTreatments.map(item=>bySlug.get(item.slug)||item),...normalized.filter(row=>!defaultsTreatments.some(item=>item.slug===row.slug))].filter(item=>item.published!==false));}
+      if(t.data?.length){const normalized=t.data.map(row=>withProvidedImage(withProvidedTreatmentVideo(row)));const bySlug=new Map(normalized.map(row=>[row.slug,row]));setTreatments([...defaultsTreatments.map(item=>bySlug.get(item.slug)||item),...normalized.filter(row=>!defaultsTreatments.some(item=>item.slug===row.slug))].filter(item=>item.published!==false));}
       if(a.data?.length){const normalized=a.data.map(withProvidedImage);const bySlug=new Map(normalized.map(row=>[row.slug,row]));setArticles([...defaultsArticles.map(item=>bySlug.get(item.slug)||item),...normalized.filter(row=>!defaultsArticles.some(item=>item.slug===row.slug))].filter(item=>item.published!==false));}
       if(p.data?.length) setPages([...defaultPages.map(item=>withCurrentGalleryPage(p.data.find(row=>row.page_key===item.page_key) || item)),...p.data.filter(row=>!defaultPages.some(item=>item.page_key===row.page_key))]);
       if(n.data?.length) setNavigation(n.data);
