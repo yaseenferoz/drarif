@@ -19,6 +19,7 @@ import {
   LogOut,
   Menu,
   Pencil,
+  Play,
   Plus,
   Settings,
   Stethoscope,
@@ -62,6 +63,139 @@ type Tab =
   | "settings"
   | "media";
 type RecordRow = Record<string, any>;
+type MediaKind = "image" | "video";
+
+const MEDIA_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm";
+
+function getMediaKind(file: File): MediaKind | null {
+  const imageTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+    "image/gif",
+  ];
+  if (imageTypes.includes(file.type.toLowerCase())) return "image";
+  if (["video/mp4", "video/webm"].includes(file.type.toLowerCase()))
+    return "video";
+  return null;
+}
+
+function isVideoMedia(file: RecordRow) {
+  return (
+    String(file.metadata?.mimetype || "").startsWith("video/") ||
+    /\.(mp4|webm)$/i.test(String(file.name || ""))
+  );
+}
+
+async function uploadSiteMedia(
+  client: NonNullable<ReturnType<typeof getSupabase>>,
+  file: File,
+) {
+  const safeName = file.name.replace(/[^a-z0-9._-]+/gi, "-");
+  const path = `${Date.now()}-${safeName || "media"}`;
+  const { data, error } = await client.storage
+    .from("site-media")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("The media upload returned no storage path.");
+  const { data: publicUrl } = client.storage
+    .from("site-media")
+    .getPublicUrl(data.path);
+  return { path: data.path, url: publicUrl.publicUrl };
+}
+
+async function removeUploadedMedia(
+  client: NonNullable<ReturnType<typeof getSupabase>>,
+  paths: string[],
+) {
+  if (!paths.length) return null;
+  try {
+    const { error } = await client.storage.from("site-media").remove(paths);
+    return error?.message || null;
+  } catch (error) {
+    return error instanceof Error ? error.message : "Storage cleanup failed.";
+  }
+}
+
+function createVideoPoster(file: File): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    let settled = false;
+    const cleanup = () => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(objectUrl);
+      video.removeAttribute("src");
+      video.load();
+    };
+    const fail = () => {
+      if (settled) return;
+      cleanup();
+      reject(
+        new Error(
+          "Could not read this video to make a cover image. Choose a playable MP4 or WebM file.",
+        ),
+      );
+    };
+    const capture = () => {
+      if (settled) return;
+      if (!video.videoWidth || !video.videoHeight) {
+        fail();
+        return;
+      }
+      const scale = Math.min(1, 960 / video.videoWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        fail();
+        return;
+      }
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            fail();
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "gallery-video";
+          cleanup();
+          resolve(
+            new File([blob], `${baseName}-cover.jpg`, { type: "image/jpeg" }),
+          );
+        },
+        "image/jpeg",
+        0.84,
+      );
+    };
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.addEventListener(
+      "loadeddata",
+      () => {
+        if (Number.isFinite(video.duration) && video.duration > 0.1) {
+          video.addEventListener("seeked", capture, { once: true });
+          try {
+            video.currentTime = Math.min(0.5, video.duration / 2);
+          } catch {
+            capture();
+          }
+        } else {
+          capture();
+        }
+      },
+      { once: true },
+    );
+    video.addEventListener("error", fail, { once: true });
+    video.src = objectUrl;
+    video.load();
+  });
+}
 
 function appointmentPreview(item: RecordRow) {
   const report = String(item.pre_diagnosis_report || "")
@@ -1878,24 +2012,101 @@ function GalleryManager({
 }) {
   const [editing, setEditing] = useState<GalleryItem | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<GalleryItem | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  function openEditor(item: GalleryItem) {
+    if (saving) return;
+    setEditing(item);
+    setSelectedMedia(null);
+    setSaveError("");
+  }
+  function closeEditor() {
+    if (saving) return;
+    setEditing(null);
+    setSelectedMedia(null);
+    setSaveError("");
+  }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const payload = {
-      title: String(fd.get("title")),
-      caption: String(fd.get("caption")),
-      image_url: String(fd.get("image_url")),
-      category: String(fd.get("category")),
-      sort_order: Number(fd.get("sort_order")),
-      published: fd.get("published") === "on",
-    };
-    const s = getSupabase()!;
-    const result = editing?.id
-      ? await s.from("gallery_items").update(payload).eq("id", editing.id)
-      : await s.from("gallery_items").insert(payload);
-    if (result.error) return alert(result.error.message);
-    setEditing(null);
-    reload();
+    if (!editing) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const fileEntry = fd.get("media");
+    const mediaFile =
+      fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
+    const mediaKind = mediaFile ? getMediaKind(mediaFile) : null;
+    if (mediaFile && !mediaKind) {
+      setSaveError("Choose a supported photo, MP4, or WebM file.");
+      return;
+    }
+    if (!mediaFile && !editing.image_url) {
+      setSaveError("Choose a photo or video before saving this gallery item.");
+      return;
+    }
+    const s = getSupabase();
+    if (!s) {
+      setSaveError("Supabase is not configured.");
+      return;
+    }
+    setSaving(true);
+    setSaveError("");
+    const uploadedPaths: string[] = [];
+    try {
+      let imageUrl = editing.image_url;
+      let videoUrl = editing.video_url || null;
+      if (mediaFile && mediaKind === "image") {
+        const uploaded = await uploadSiteMedia(s, mediaFile);
+        uploadedPaths.push(uploaded.path);
+        imageUrl = uploaded.url;
+        videoUrl = null;
+      } else if (mediaFile && mediaKind === "video") {
+        const poster = await createVideoPoster(mediaFile);
+        const uploadedPoster = await uploadSiteMedia(s, poster);
+        uploadedPaths.push(uploadedPoster.path);
+        const uploadedVideo = await uploadSiteMedia(s, mediaFile);
+        uploadedPaths.push(uploadedVideo.path);
+        imageUrl = uploadedPoster.url;
+        videoUrl = uploadedVideo.url;
+      }
+      const payload = {
+        title: String(fd.get("title")),
+        caption: String(fd.get("caption")),
+        image_url: imageUrl,
+        video_url: videoUrl,
+        category: String(fd.get("category")),
+        sort_order: Number(fd.get("sort_order")),
+        published: fd.get("published") === "on",
+      };
+      const result = editing.id
+        ? await s.from("gallery_items").update(payload).eq("id", editing.id)
+        : await s.from("gallery_items").insert(payload);
+      if (result.error) {
+        const cleanupError = await removeUploadedMedia(s, uploadedPaths);
+        setSaveError(
+          cleanupError
+            ? `${result.error.message} Uploaded file cleanup failed: ${cleanupError}`
+            : result.error.message,
+        );
+        return;
+      }
+      setEditing(null);
+      setSelectedMedia(null);
+      reload();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "The gallery item could not be saved.";
+      const cleanupError = await removeUploadedMedia(s, uploadedPaths);
+      setSaveError(
+        cleanupError
+          ? `${message} Uploaded file cleanup failed: ${cleanupError}`
+          : message,
+      );
+    } finally {
+      setSaving(false);
+    }
   }
   async function remove(item: GalleryItem) {
     if (!item.id) return;
@@ -1910,15 +2121,17 @@ function GalleryManager({
   return (
     <Panel
       title="Gallery"
-      subtitle="Manage public gallery images and captions."
+      subtitle="Manage public gallery photos, videos and captions."
       action={
         <button
           className="button button-small"
+          type="button"
           onClick={() =>
-            setEditing({
+            openEditor({
               title: "",
               caption: "",
               image_url: "",
+              video_url: null,
               category: "Clinic",
               sort_order: items.length + 1,
               published: true,
@@ -1926,7 +2139,7 @@ function GalleryManager({
           }
         >
           <Plus />
-          Add image
+          Add media
         </button>
       }
     >
@@ -1934,21 +2147,48 @@ function GalleryManager({
         <Editor
           key={`gallery-${editing.id || editing.image_url || "new"}`}
           title="Edit gallery item"
-          onClose={() => setEditing(null)}
+          onClose={closeEditor}
         >
-          <form className="admin-form admin-form-grid" onSubmit={save}>
+          <form
+            className="admin-form admin-form-grid"
+            onSubmit={save}
+            aria-busy={saving}
+          >
+            {saveError && (
+              <p className="admin-notice media-message full" role="alert">
+                {saveError}
+              </p>
+            )}
             <Field label="Title">
               <input name="title" defaultValue={editing.title} required />
             </Field>
             <Field label="Category">
               <input name="category" defaultValue={editing.category} required />
             </Field>
-            <Field label="Image URL" full>
-              <input
-                name="image_url"
-                defaultValue={editing.image_url}
-                required
-              />
+            <Field label="Upload photo or video" full>
+              <div className="media-file-picker">
+                <Upload />
+                <span>
+                  {selectedMedia?.name || "Choose a photo or video"}
+                </span>
+                <input
+                  type="file"
+                  name="media"
+                  accept={MEDIA_ACCEPT}
+                  onChange={(event) => {
+                    setSelectedMedia(event.target.files?.[0] || null);
+                    setSaveError("");
+                  }}
+                />
+              </div>
+              <small>
+                Photos: JPEG, PNG, WebP, AVIF or GIF. Videos: MP4 or WebM.
+                Video cover images are created automatically. Upload only media
+                approved for public display; these files are publicly accessible.
+                {editing.image_url
+                  ? " Leave empty to keep the current media."
+                  : ""}
+              </small>
             </Field>
             <Field label="Caption" full>
               <textarea
@@ -1969,7 +2209,11 @@ function GalleryManager({
               label="Published"
               checked={editing.published}
             />
-            <SaveButtons />
+            <div className="admin-save full">
+              <button className="button" type="submit" disabled={saving}>
+                {saving ? "Uploading and saving…" : "Save changes"}
+              </button>
+            </div>
           </form>
         </Editor>
       )}
@@ -1988,7 +2232,7 @@ function GalleryManager({
               <span>{item.category}</span>
               <h3>{item.title}</h3>
               <p>{item.caption}</p>
-              <button onClick={() => setEditing(item)}>
+              <button type="button" onClick={() => openEditor(item)}>
                 <Pencil />
                 Edit
               </button>
@@ -2008,8 +2252,8 @@ function GalleryManager({
       {confirmDelete && (
         <ConfirmDialog
           title={`Delete “${confirmDelete.title}”?`}
-          text="This gallery image and its caption will be permanently removed."
-          confirmLabel="Delete image"
+          text="This gallery item and its caption will be permanently removed."
+          confirmLabel="Delete item"
           danger
           onCancel={() => setConfirmDelete(null)}
           onConfirm={() => remove(confirmDelete)}
@@ -2086,14 +2330,30 @@ function MediaManager() {
   const [query, setQuery] = useState("");
   const [confirmFile, setConfirmFile] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState("");
+  const [uploading, setUploading] = useState(false);
   async function list() {
-    const { data } = await getSupabase()!
-      .storage.from("site-media")
-      .list("", {
-        limit: 100,
-        sortBy: { column: "created_at", order: "desc" },
-      });
-    setFiles(data || []);
+    const client = getSupabase();
+    if (!client) {
+      setMessage("Supabase is not configured.");
+      return;
+    }
+    try {
+      const { data, error } = await client.storage
+        .from("site-media")
+        .list("", {
+          limit: 100,
+          sortBy: { column: "created_at", order: "desc" },
+        });
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+      setFiles(data || []);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Could not load media files.",
+      );
+    }
   }
   useEffect(() => {
     list();
@@ -2101,27 +2361,41 @@ function MediaManager() {
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const file = new FormData(form).get("file") as File;
-    if (!file) return;
-    const path = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-    const { data, error } = await getSupabase()!
-      .storage.from("site-media")
-      .upload(path, file);
-    if (error) setMessage(error.message);
-    else if (data) {
-      const { data: url } = getSupabase()!
-        .storage.from("site-media")
-        .getPublicUrl(data.path);
-      setMessage(`Uploaded successfully. URL ready to use: ${url.publicUrl}`);
+    const fileEntry = new FormData(form).get("file");
+    const file =
+      fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
+    if (!file) {
+      setMessage("Choose a photo or video to upload.");
+      return;
+    }
+    if (!getMediaKind(file)) {
+      setMessage("Choose a supported photo, MP4, or WebM file.");
+      return;
+    }
+    const client = getSupabase();
+    if (!client) {
+      setMessage("Supabase is not configured.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const uploaded = await uploadSiteMedia(client, file);
+      setMessage(`Uploaded successfully. URL ready to use: ${uploaded.url}`);
       form.reset();
       setSelectedFile("");
-      list();
+      await list();
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Could not upload this file.",
+      );
+    } finally {
+      setUploading(false);
     }
   }
   async function copyUrl(url: string) {
     await navigator.clipboard.writeText(url);
     setMessage(
-      "Image URL copied. Paste it into any image URL field in the CMS.",
+      "Media URL copied. Paste it into a media URL field in the CMS.",
     );
   }
   async function remove() {
@@ -2131,7 +2405,7 @@ function MediaManager() {
       .remove([confirmFile]);
     if (error) setMessage(error.message);
     else {
-      setMessage("Image deleted.");
+      setMessage("Media file deleted.");
       list();
     }
     setConfirmFile(null);
@@ -2144,16 +2418,16 @@ function MediaManager() {
   return (
     <Panel
       title="Media library"
-      subtitle="Upload reusable images, copy their URLs, and use them in pages, treatments, articles, gallery items or site settings."
+      subtitle="Upload reusable photos or videos and copy their URLs. Files are publicly accessible, so only upload media approved for public display."
     >
       <form className="media-upload" onSubmit={upload}>
         <label className="media-file-picker">
           <Upload />
-          <span>{selectedFile || "Choose an image to upload"}</span>
+          <span>{selectedFile || "Choose a photo or video to upload"}</span>
           <input
             type="file"
             name="file"
-            accept="image/*"
+            accept={MEDIA_ACCEPT}
             required
             onChange={(event) =>
               setSelectedFile(event.target.files?.[0]?.name || "")
@@ -2161,17 +2435,17 @@ function MediaManager() {
           />
         </label>
         <div className="media-upload-info">
-          <span>PNG, JPG or WebP</span>
-          <small>Images are reusable across your clinic pages.</small>
+          <span>JPEG, PNG, WebP, AVIF, GIF, MP4 or WebM</span>
+          <small>Photos and videos are reusable across your clinic pages.</small>
         </div>
-        <button className="button" disabled={!selectedFile}>
-          <Upload /> Upload image
+        <button className="button" disabled={!selectedFile || uploading}>
+          <Upload /> {uploading ? "Uploading…" : "Upload media"}
         </button>
       </form>
       {message && <div className="admin-notice media-message">{message}</div>}
       <div className="media-toolbar">
         <strong>
-          {files.length} image{files.length === 1 ? "" : "s"}
+          {files.length} media item{files.length === 1 ? "" : "s"}
         </strong>
         <input
           value={query}
@@ -2185,20 +2459,30 @@ function MediaManager() {
           const { data } = getSupabase()!
             .storage.from("site-media")
             .getPublicUrl(file.name);
+          const videoFile = isVideoMedia(file);
           return (
             <article className="media-card" key={file.id || file.name}>
               <button
                 className="media-preview"
                 type="button"
                 onClick={() => copyUrl(data.publicUrl)}
-                title="Copy image URL"
+                title="Copy media URL"
               >
-                <Image src={data.publicUrl} fill alt={file.name} />
+                {videoFile ? (
+                  <video
+                    src={data.publicUrl}
+                    muted
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : (
+                  <Image src={data.publicUrl} fill alt={file.name} />
+                )}
                 <span>Copy URL</span>
               </button>
               <div>
                 <div className="media-file-name" title={file.name}>
-                  <Images />
+                  {videoFile ? <Play /> : <Images />}
                   <span>{file.name}</span>
                 </div>
                 <button
@@ -2219,15 +2503,15 @@ function MediaManager() {
           <p>
             {files.length
               ? "No matching files."
-              : "Upload your first image to start building the media library."}
+            : "Upload your first photo or video to start building the media library."}
           </p>
         </div>
       )}
       {confirmFile && (
         <ConfirmDialog
           title={`Delete “${confirmFile}”?`}
-          text="This image will be permanently removed from the media library and may disappear from pages that use it."
-          confirmLabel="Delete image"
+          text="This media file will be permanently removed from the library and may disappear from pages that use it."
+          confirmLabel="Delete media"
           danger
           onCancel={() => setConfirmFile(null)}
           onConfirm={remove}

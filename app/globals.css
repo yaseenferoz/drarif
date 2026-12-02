@@ -4835,6 +4835,11 @@ body {
 .media-preview img {
   transition: transform 0.25s ease;
 }
+.media-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .media-preview:hover img {
   transform: scale(1.06);
 }
@@ -7138,14 +7143,19 @@ body {
   height: auto;
 }
 .admin-sidebar .admin-logo {
-  height: 132px !important;
-  min-height: 132px !important;
+  height: 96px !important;
+  min-height: 96px !important;
   display: grid;
   place-items: center;
 }
 .admin-logo .admin-brand-logo.doctor-logo {
-  width: 194px;
+  width: 138px;
   height: auto;
+}
+.admin-sidebar .admin-logo > img.admin-brand-logo {
+  width: 138px !important;
+  height: auto !important;
+  max-width: 100% !important;
 }
 .loader-logo-stage .loader-brand-logo.doctor-logo {
   width: 210px;

@@ -35,7 +35,7 @@ export type GalleryItem = {
   title: string;
   caption: string;
   image_url: string;
-  video_url?: string;
+  video_url?: string | null;
   category: string;
   sort_order: number;
   published: boolean;

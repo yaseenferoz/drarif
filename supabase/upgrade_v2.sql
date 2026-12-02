@@ -63,11 +63,15 @@ create table if not exists public.gallery_items (
   title text not null,
   caption text not null default '',
   image_url text not null,
+  video_url text,
   category text not null default 'Clinic',
   sort_order integer not null default 0,
   published boolean not null default true,
   updated_at timestamptz not null default now()
 );
+
+alter table public.gallery_items add column if not exists video_url text;
+notify pgrst, 'reload schema';
 
 alter table public.site_pages enable row level security;
 alter table public.navigation_items enable row level security;
