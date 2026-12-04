@@ -29,7 +29,7 @@ export function PreConsultationAssistant({
         {
           role: "assistant",
           content:
-            "Hello, I’m Dr. Arif Raza’s care assistant at NK Hospital, Kalaburagi. What health problem would you like Dr. Arif’s team to understand before your consultation?",
+            "Hello, I’m Dr. Arif Raza Ahmed’s care assistant at NK Hospital, Kalaburagi. What health problem would you like Dr. Arif Raza Ahmed’s team to understand before your consultation?",
         },
       ]);
       scroll();

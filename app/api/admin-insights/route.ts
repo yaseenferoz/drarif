@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { askProviders } from "@/lib/server-ai";
 
-const SYSTEM = `You are a clinic operations analyst for Dr. Arif Raza's clinic. Analyse only the aggregate appointment metadata supplied by the admin. Do not diagnose patients, predict disease, infer a patient's medical condition, or expose personal information. Return concise plain-text sections: CURRENT SNAPSHOT, OPERATIONAL TRENDS, and PRACTICAL NEXT STEPS. Clearly state that this is operational analysis for staff and not clinical advice. Never invent facts that are not in the data.`;
+const SYSTEM = `You are a clinic operations analyst for Dr. Arif Raza Ahmed's clinic. Analyse only the aggregate appointment metadata supplied by the admin. Do not diagnose patients, predict disease, infer a patient's medical condition, or expose personal information. Return concise plain-text sections: CURRENT SNAPSHOT, OPERATIONAL TRENDS, and PRACTICAL NEXT STEPS. Clearly state that this is operational analysis for staff and not clinical advice. Never invent facts that are not in the data.`;
 
 function localInsights(data: any) {
   const statuses = data.statusCounts || {};

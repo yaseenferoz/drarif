@@ -4,7 +4,7 @@ import { PageHero } from "@/components/page-hero";
 export const metadata = {
   title: "GI & Laparoscopic Treatments",
   description:
-    "Explore gastrointestinal, GI oncology, HPB, colorectal and advanced laparoscopic surgical treatments offered by Dr. Arif Raza in Kalaburagi.",
+    "Explore gastrointestinal, GI oncology, HPB, colorectal and advanced laparoscopic surgical treatments offered by Dr. Arif Raza Ahmed in Kalaburagi.",
 };
 export default function Treatments() {
   return (

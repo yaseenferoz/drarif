@@ -61,7 +61,7 @@ export function Footer() {
           </a>
           <div
             className="footer-socials"
-            aria-label="Dr. Arif Raza social links"
+            aria-label="Dr. Arif Raza Ahmed social links"
           >
             <span>{t("Connect")}</span>
             <div>
@@ -105,7 +105,7 @@ export function Footer() {
       </div>
       <div className="shell footer-bottom">
         <span>
-          © 2026 Dr. Arif Raza · {t("Patient education only; not a substitute for consultation.")}
+          © 2026 Dr. Arif Raza Ahmed · {t("Patient education only; not a substitute for consultation.")}
         </span>
         <div>
           <Link href="/privacy">{t("Privacy")}</Link>

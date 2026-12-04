@@ -21,7 +21,7 @@ export default function Home() {
           <div className="trust-row"><div><strong>13+</strong><span>{t("Years of experience")}</span></div><div><strong>5,000+</strong><span>{t("Successful surgeries")}</span></div><div><strong>700+</strong><span>{t("Complex GI oncology cases")}</span></div></div>
         </div>
         <div className="hero-visual">
-          <div className="hero-image"><Image src="/gallery/featured/dr-arif-hero.webp" alt="Dr. Arif Raza" fill priority sizes="(max-width: 800px) 100vw, 45vw"/></div>
+          <div className="hero-image"><Image src="/gallery/featured/dr-arif-hero.webp" alt="Dr. Arif Raza Ahmed" fill priority sizes="(max-width: 800px) 100vw, 45vw"/></div>
           <div className="float-card float-top"><span><ShieldCheck/></span><div><b>{t("Specialist-led care")}</b><small>{t("From diagnosis to recovery")}</small></div></div>
           <div className="float-card float-bottom"><span><Clock3/></span><div><b>{t("Mon – Sat")}</b><small>{t("8:00 AM – 8:00 PM · Emergency 24/7")}</small></div></div>
         </div>
@@ -36,8 +36,8 @@ export default function Home() {
     </section>
     <section className="section story-section">
       <div className="shell story-grid">
-        <div className="story-images"><div className="story-main"><Image src="/gallery/featured/dr-arif-story.webp" alt="Dr. Arif Raza" fill sizes="50vw"/></div><div className="experience-badge"><b>13+</b><span>{t("years in")}<br/>{t("specialist surgery")}</span></div></div>
-        <div className="story-copy"><span className="eyebrow">{t("MEET YOUR SURGEON")}</span><h2><HomeSectionCopy field="about_title" fallback="Expert decisions. Honest conversations."/></h2><p><HomeSectionCopy field="about_text" fallback="Dr. Arif Raza trained in Surgical Gastroenterology at the Asian Institute of Gastroenterology, Hyderabad, and returned to Kalaburagi to make advanced digestive surgery accessible closer to home."/></p>
+        <div className="story-images"><div className="story-main"><Image src="/gallery/featured/dr-arif-story.webp" alt="Dr. Arif Raza Ahmed" fill sizes="50vw"/></div><div className="experience-badge"><b>13+</b><span>{t("years in")}<br/>{t("specialist surgery")}</span></div></div>
+        <div className="story-copy"><span className="eyebrow">{t("MEET YOUR SURGEON")}</span><h2><HomeSectionCopy field="about_title" fallback="Expert decisions. Honest conversations."/></h2><p><HomeSectionCopy field="about_text" fallback="Dr. Arif Raza Ahmed trained in Surgical Gastroenterology at the Asian Institute of Gastroenterology, Hyderabad, and returned to Kalaburagi to make advanced digestive surgery accessible closer to home."/></p>
           <ul className="check-list"><li><Check/>{t("Clear explanation of diagnosis and options")}</li><li><Check/>{t("Surgery recommended only when appropriate")}</li><li><Check/>{t("Structured support through recovery")}</li></ul>
           <Link className="button button-dark" href="/about">{t("Meet Dr. Arif")} <ArrowRight/></Link>
         </div>

@@ -24,7 +24,7 @@ export function buildLocalReport(answers: Record<string, AnswerValue>) {
   const urgent = answers.warning === true || answers.warning === "Yes";
   return [
     "PRE-CONSULTATION SUMMARY — NOT A DIAGNOSIS",
-    "Patient-reported information for Dr. Arif Raza’s clinician review. This is not a diagnosis, prescription, or emergency service.",
+    "Patient-reported information for Dr. Arif Raza Ahmed’s clinician review. This is not a diagnosis, prescription, or emergency service.",
     `Main concern: ${answers.concern || "Not provided"}`,
     `Duration: ${answers.duration || "Not provided"}`,
     `Severity: ${answers.severity || "Not provided"}`,

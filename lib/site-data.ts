@@ -53,7 +53,7 @@ export type SiteSettings = {
 };
 
 export const site = {
-  doctor: "Dr. Arif Raza",
+  doctor: "Dr. Arif Raza Ahmed",
   credentials: "Consultant GI, HPB, GI Oncology & Advanced Laparoscopic Surgeon",
   phone: "+91 99015 73323",
   phoneHref: "+919901573323",
@@ -85,7 +85,7 @@ export const defaultNavigation: NavigationItem[] = [
 
 export const defaultPages: SitePage[] = [
   { page_key:"home", eyebrow:"APPOINTMENTS OPEN THIS WEEK", title:"Advanced digestive care. Humanly delivered.", description:"Specialist GI, cancer, liver–pancreas and keyhole surgery with clear guidance at every step.", content:{ expertise_title:"Care for the whole digestive system.", expertise_text:"From common conditions to complex cancer surgery, each treatment begins with an accurate diagnosis and a plan built around you.", about_title:"Expert decisions. Honest conversations.", about_text:"Advanced training, clear explanations and structured support through recovery.", articles_title:"Knowledge for better decisions." }, published:true },
-  { page_key:"about", eyebrow:"ABOUT DR. ARIF RAZA", title:"Specialist expertise, close to home.", description:"Advanced gastrointestinal and laparoscopic surgical care grounded in careful diagnosis, honest advice and compassionate follow-up.", content:{ heading:"Focused GI, HPB and cancer surgery care in Kalaburagi.", body:"Dr. Arif Raza is a Consultant Gastrointestinal, GI Oncology, HPB and Advanced Laparoscopic Surgeon with more than 13 years of surgical experience. He trained in Surgical Gastroenterology at the Asian Institute of Gastroenterology, Hyderabad, and returned to Kalaburagi to make advanced digestive surgery accessible closer to home.", secondary:"His approach is simple: explain the diagnosis plainly, discuss the available choices honestly and recommend surgery only when it is the right path for the patient." }, published:true },
+  { page_key:"about", eyebrow:"ABOUT DR. ARIF RAZA AHMED", title:"Specialist expertise, close to home.", description:"Advanced gastrointestinal and laparoscopic surgical care grounded in careful diagnosis, honest advice and compassionate follow-up.", content:{ heading:"Focused GI, HPB and cancer surgery care in Kalaburagi.", body:"Dr. Arif Raza Ahmed is a Consultant Gastrointestinal, GI Oncology, HPB and Advanced Laparoscopic Surgeon with more than 13 years of surgical experience. He trained in Surgical Gastroenterology at the Asian Institute of Gastroenterology, Hyderabad, and returned to Kalaburagi to make advanced digestive surgery accessible closer to home.", secondary:"His approach is simple: explain the diagnosis plainly, discuss the available choices honestly and recommend surgery only when it is the right path for the patient." }, published:true },
   { page_key:"treatments", eyebrow:"OUR SPECIALITIES", title:"Specialist care for digestive conditions.", description:"Explore diagnostic, endoscopic and surgical options. The right plan is decided after detailed consultation and review of your reports.", content:{}, published:true },
   { page_key:"articles", eyebrow:"HEALTH LIBRARY", title:"Clear guidance for digestive health.", description:"Practical, doctor-reviewed reading to help you recognise symptoms, prepare for procedures and make informed care decisions.", content:{}, published:true },
   { page_key:"gallery", eyebrow:"PHOTO GALLERY", title:"Meet Dr. Arif. Explore NK Hospital.", description:"Real photos of Dr. Arif, the surgical team, patient rooms and hospital facilities.", content:{}, published:true },
@@ -96,7 +96,7 @@ export const defaultPages: SitePage[] = [
 ];
 
 export const defaultGallery: GalleryItem[] = [
-  { title:"Dr. Arif Raza", caption:"Consultant GI, HPB and laparoscopic surgeon.", image_url:"/gallery/featured/dr-arif-about.webp", category:"Doctor", sort_order:1, published:true },
+  { title:"Dr. Arif Raza Ahmed", caption:"Consultant GI, HPB and laparoscopic surgeon.", image_url:"/gallery/featured/dr-arif-about.webp", category:"Doctor", sort_order:1, published:true },
   { title:"NK Hospital team", caption:"The clinical team at NK Hospital.", image_url:"/gallery/IMG-20260613-WA0043.jpg", category:"Team", sort_order:2, published:true },
   { title:"In the operating room", caption:"Dr. Arif and the surgical team at work.", image_url:"/gallery/featured/surgery-team.webp", category:"Surgery", sort_order:3, published:true },
   { title:"Surgical care", caption:"A view from the operating room.", image_url:"/gallery/featured/surgery-overview.webp", category:"Surgery", sort_order:4, published:true },
@@ -182,8 +182,12 @@ export function withCurrentGalleryPage(page: SitePage): SitePage {
 }
 
 export function withCurrentContact(settings: SiteSettings): SiteSettings {
+  const doctorName = settings.doctor_name.trim();
   return {
     ...settings,
+    doctor_name: /^dr\.?\s+arif\s+raza(?:\s+ahmed)?$/i.test(doctorName)
+      ? site.doctor
+      : doctorName,
     phone: settings.phone === "+91 91879 66771" ? site.phone : settings.phone,
     email: settings.email === "dr.raza@nkhospital.in" ? site.email : settings.email,
   };

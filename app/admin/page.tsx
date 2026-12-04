@@ -67,6 +67,7 @@ type MediaKind = "image" | "video";
 
 const MEDIA_ACCEPT =
   "image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm";
+const MAX_VIDEO_UPLOAD_BYTES = 45 * 1024 * 1024;
 
 function getMediaKind(file: File): MediaKind | null {
   const imageTypes = [
@@ -98,7 +99,14 @@ async function uploadSiteMedia(
   const { data, error } = await client.storage
     .from("site-media")
     .upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (/maximum allowed size|exceed.*size/i.test(error.message)) {
+      throw new Error(
+        "Supabase Storage rejected this file because it exceeds the active upload limit. Try a shorter video or smaller photo, or increase the project's Storage file-size limit.",
+      );
+    }
+    throw new Error(error.message);
+  }
   if (!data) throw new Error("The media upload returned no storage path.");
   const { data: publicUrl } = client.storage
     .from("site-media")
@@ -195,6 +203,236 @@ function createVideoPoster(file: File): Promise<File> {
     video.src = objectUrl;
     video.load();
   });
+}
+
+function compressVideoForUpload(
+  file: File,
+  onProgress: (progress: number) => void,
+): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const mimeType =
+      typeof MediaRecorder === "undefined"
+        ? null
+        : [
+            "video/webm;codecs=vp8",
+            "video/webm;codecs=vp9",
+            "video/webm",
+          ].find((candidate) => MediaRecorder.isTypeSupported(candidate));
+    const canvas = document.createElement("canvas");
+    if (!mimeType || typeof canvas.captureStream !== "function") {
+      reject(
+        new Error(
+          "This browser cannot compress large videos automatically. Choose a smaller video or use an up-to-date browser.",
+        ),
+      );
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    const context = canvas.getContext("2d");
+    if (!context) {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not prepare the video for compression."));
+      return;
+    }
+    let recorder: MediaRecorder | null = null;
+    let animationFrame = 0;
+    let verificationTimer: number | null = null;
+    let verificationUrl: string | null = null;
+    let verificationVideo: HTMLVideoElement | null = null;
+    let settled = false;
+    const chunks: Blob[] = [];
+    const cleanup = () => {
+      if (settled) return;
+      settled = true;
+      cancelAnimationFrame(animationFrame);
+      if (verificationTimer !== null) {
+        window.clearTimeout(verificationTimer);
+      }
+      verificationVideo?.pause();
+      verificationVideo?.removeAttribute("src");
+      verificationVideo?.load();
+      if (verificationUrl) URL.revokeObjectURL(verificationUrl);
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(objectUrl);
+      recorder?.stream.getTracks().forEach((track) => track.stop());
+    };
+    const fail = (message: string) => {
+      if (settled) return;
+      cleanup();
+      reject(new Error(message));
+    };
+
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.addEventListener(
+      "loadeddata",
+      () => {
+        if (
+          !video.videoWidth ||
+          !video.videoHeight ||
+          !Number.isFinite(video.duration) ||
+          video.duration <= 0
+        ) {
+          fail("Could not read the selected video.");
+          return;
+        }
+        const scale = Math.min(
+          1,
+          1280 / video.videoWidth,
+          1280 / video.videoHeight,
+        );
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+        const bitrate = Math.max(
+          64_000,
+          Math.min(
+            1_500_000,
+            Math.floor((MAX_VIDEO_UPLOAD_BYTES * 8 * 0.75) / video.duration),
+          ),
+        );
+        try {
+          recorder = new MediaRecorder(canvas.captureStream(24), {
+            mimeType,
+            videoBitsPerSecond: bitrate,
+          });
+        } catch {
+          fail("This browser could not start video compression.");
+          return;
+        }
+        recorder.addEventListener("dataavailable", (event) => {
+          if (event.data.size) chunks.push(event.data);
+        });
+        recorder.addEventListener(
+          "error",
+          () => fail("Video compression failed. Try another MP4 or WebM file."),
+          { once: true },
+        );
+        recorder.addEventListener(
+          "stop",
+          () => {
+            if (settled) return;
+            const blob = new Blob(chunks, { type: "video/webm" });
+            if (!blob.size) {
+              fail("Video compression produced an empty file.");
+              return;
+            }
+            if (blob.size > MAX_VIDEO_UPLOAD_BYTES) {
+              fail(
+                "The compressed video is still too large. Choose a shorter clip or reduce its size before uploading.",
+              );
+              return;
+            }
+            const baseName =
+              file.name.replace(/\.[^.]+$/, "") || "gallery-video";
+            const compressedFile = new File([blob], `${baseName}.webm`, {
+              type: "video/webm",
+            });
+            verificationVideo = document.createElement("video");
+            verificationVideo.preload = "metadata";
+            verificationUrl = URL.createObjectURL(compressedFile);
+            verificationVideo.addEventListener(
+              "loadedmetadata",
+              () => {
+                if (
+                  !Number.isFinite(verificationVideo?.duration) ||
+                  !verificationVideo?.duration
+                ) {
+                  fail("The compressed video could not be verified.");
+                  return;
+                }
+                cleanup();
+                resolve(compressedFile);
+              },
+              { once: true },
+            );
+            verificationVideo.addEventListener(
+              "error",
+              () =>
+                fail(
+                  "The browser could not create a playable compressed video. Try an up-to-date browser or choose a smaller clip.",
+                ),
+              { once: true },
+            );
+            verificationTimer = window.setTimeout(
+              () =>
+                fail(
+                  "The compressed video could not be verified. Try an up-to-date browser or choose a smaller clip.",
+                ),
+              10_000,
+            );
+            verificationVideo.src = verificationUrl;
+            verificationVideo.load();
+          },
+          { once: true },
+        );
+        video.addEventListener(
+          "timeupdate",
+          () => {
+            onProgress(
+              Math.min(
+                99,
+                Math.floor((video.currentTime / video.duration) * 100),
+              ),
+            );
+          },
+          { passive: true },
+        );
+        video.addEventListener(
+          "ended",
+          () => {
+            if (recorder?.state === "recording") recorder.stop();
+          },
+          { once: true },
+        );
+        try {
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          recorder.start(1000);
+          video.play().then(() => {
+            const drawFrame = () => {
+              if (settled) return;
+              if (video.readyState >= 2 && !video.ended) {
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+              }
+              if (!video.ended) {
+                animationFrame = requestAnimationFrame(drawFrame);
+              }
+            };
+            drawFrame();
+          }).catch(() =>
+            fail("The selected video could not be played for compression."),
+          );
+        } catch {
+          fail("Video compression could not be started.");
+        }
+      },
+      { once: true },
+    );
+    video.addEventListener(
+      "error",
+      () => fail("Could not read this video. Choose a playable MP4 or WebM."),
+      { once: true },
+    );
+    video.src = objectUrl;
+    video.load();
+  });
+}
+
+function prepareMediaForUpload(
+  file: File,
+  onProgress: (progress: number) => void,
+) {
+  if (
+    getMediaKind(file) === "video" &&
+    file.size > MAX_VIDEO_UPLOAD_BYTES
+  ) {
+    return compressVideoForUpload(file, onProgress);
+  }
+  return Promise.resolve(file);
 }
 
 function appointmentPreview(item: RecordRow) {
@@ -2015,6 +2253,7 @@ function GalleryManager({
   const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [savingStatus, setSavingStatus] = useState("");
   function openEditor(item: GalleryItem) {
     if (saving) return;
     setEditing(item);
@@ -2050,25 +2289,39 @@ function GalleryManager({
       return;
     }
     setSaving(true);
+    setSavingStatus(
+      mediaFile &&
+        mediaKind === "video" &&
+        mediaFile.size > MAX_VIDEO_UPLOAD_BYTES
+        ? "Preparing large video…"
+        : "Uploading media…",
+    );
     setSaveError("");
     const uploadedPaths: string[] = [];
     try {
       let imageUrl = editing.image_url;
       let videoUrl = editing.video_url || null;
       if (mediaFile && mediaKind === "image") {
+        setSavingStatus("Uploading photo…");
         const uploaded = await uploadSiteMedia(s, mediaFile);
         uploadedPaths.push(uploaded.path);
         imageUrl = uploaded.url;
         videoUrl = null;
       } else if (mediaFile && mediaKind === "video") {
-        const poster = await createVideoPoster(mediaFile);
+        const uploadFile = await prepareMediaForUpload(mediaFile, (progress) =>
+          setSavingStatus(`Compressing video… ${progress}%`),
+        );
+        setSavingStatus("Creating video cover…");
+        const poster = await createVideoPoster(uploadFile);
         const uploadedPoster = await uploadSiteMedia(s, poster);
         uploadedPaths.push(uploadedPoster.path);
-        const uploadedVideo = await uploadSiteMedia(s, mediaFile);
+        setSavingStatus("Uploading video…");
+        const uploadedVideo = await uploadSiteMedia(s, uploadFile);
         uploadedPaths.push(uploadedVideo.path);
         imageUrl = uploadedPoster.url;
         videoUrl = uploadedVideo.url;
       }
+      setSavingStatus("Saving gallery item…");
       const payload = {
         title: String(fd.get("title")),
         caption: String(fd.get("caption")),
@@ -2106,6 +2359,7 @@ function GalleryManager({
       );
     } finally {
       setSaving(false);
+      setSavingStatus("");
     }
   }
   async function remove(item: GalleryItem) {
@@ -2183,8 +2437,9 @@ function GalleryManager({
               </div>
               <small>
                 Photos: JPEG, PNG, WebP, AVIF or GIF. Videos: MP4 or WebM.
-                Video cover images are created automatically. Upload only media
-                approved for public display; these files are publicly accessible.
+                Video cover images are created automatically. Videos over 45 MB
+                are compressed to WebM without audio. Upload only media approved
+                for public display; these files are publicly accessible.
                 {editing.image_url
                   ? " Leave empty to keep the current media."
                   : ""}
@@ -2211,7 +2466,7 @@ function GalleryManager({
             />
             <div className="admin-save full">
               <button className="button" type="submit" disabled={saving}>
-                {saving ? "Uploading and saving…" : "Save changes"}
+                {saving ? savingStatus || "Working…" : "Save changes"}
               </button>
             </div>
           </form>
@@ -2377,9 +2632,19 @@ function MediaManager() {
       setMessage("Supabase is not configured.");
       return;
     }
+    setMessage(
+      getMediaKind(file) === "video" && file.size > MAX_VIDEO_UPLOAD_BYTES
+        ? "Preparing large video…"
+        : "Uploading media…",
+    );
     setUploading(true);
     try {
-      const uploaded = await uploadSiteMedia(client, file);
+      const uploadFile = await prepareMediaForUpload(file, (progress) =>
+        setMessage(`Compressing video… ${progress}%`),
+      );
+      if (uploadFile === file) setMessage("Uploading media…");
+      else setMessage("Uploading compressed video…");
+      const uploaded = await uploadSiteMedia(client, uploadFile);
       setMessage(`Uploaded successfully. URL ready to use: ${uploaded.url}`);
       form.reset();
       setSelectedFile("");
@@ -2436,10 +2701,13 @@ function MediaManager() {
         </label>
         <div className="media-upload-info">
           <span>JPEG, PNG, WebP, AVIF, GIF, MP4 or WebM</span>
-          <small>Photos and videos are reusable across your clinic pages.</small>
+          <small>
+            Videos over 45 MB are compressed to WebM without audio. Photos and
+            videos are reusable across your clinic pages.
+          </small>
         </div>
         <button className="button" disabled={!selectedFile || uploading}>
-          <Upload /> {uploading ? "Uploading…" : "Upload media"}
+          <Upload /> {uploading ? message || "Working…" : "Upload media"}
         </button>
       </form>
       {message && <div className="admin-notice media-message">{message}</div>}

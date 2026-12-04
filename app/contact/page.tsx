@@ -1,9 +1,9 @@
 import { PageHero } from "@/components/page-hero";
 import { ClinicDetails } from "@/components/dynamic-copy";
 export const metadata = {
-  title: "Contact Dr. Arif Raza",
+  title: "Contact Dr. Arif Raza Ahmed",
   description:
-    "Contact Dr. Arif Raza’s clinic at NK Hospital, Kalaburagi for GI, HPB, oncology and laparoscopic surgery consultations.",
+    "Contact Dr. Arif Raza Ahmed’s clinic at NK Hospital, Kalaburagi for GI, HPB, oncology and laparoscopic surgery consultations.",
 };
 export default function Contact() {
   return (

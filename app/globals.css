@@ -7128,18 +7128,18 @@ body {
   transform: scaleX(0.9);
 }
 .header .brand-logo.doctor-logo {
-  width: 112px;
+  width: 94px;
   height: auto;
 }
 .footer-logo-wrap {
-  width: 140px;
-  height: 82px;
+  width: 120px;
+  height: 72px;
   display: grid;
   place-items: center;
   padding: 0;
 }
 .footer-logo.doctor-logo {
-  width: 132px;
+  width: 112px;
   height: auto;
 }
 .admin-sidebar .admin-logo {
@@ -7149,7 +7149,7 @@ body {
   place-items: center;
 }
 .admin-logo .admin-brand-logo.doctor-logo {
-  width: 138px;
+  width: 118px;
   height: auto;
 }
 .admin-sidebar .admin-logo > img.admin-brand-logo {
@@ -7158,7 +7158,7 @@ body {
   max-width: 100% !important;
 }
 .loader-logo-stage .loader-brand-logo.doctor-logo {
-  width: 210px;
+  width: 160px;
   height: auto;
   color: var(--ink);
   animation: logoBreathe 1.8s ease-in-out infinite;
@@ -7169,14 +7169,14 @@ body {
 }
 @media (max-width: 620px) {
   .header .brand-logo.doctor-logo {
-    width: 100px;
+    width: 84px;
   }
   .footer-logo-wrap {
-    width: 128px;
-    height: 76px;
+    width: 112px;
+    height: 68px;
   }
   .footer-logo.doctor-logo {
-    width: 120px;
+    width: 104px;
   }
 }
 @media print {
@@ -7200,5 +7200,50 @@ body {
   .admin-detail-print-sheet .print-watermark-logo.doctor-logo {
     width: 330px !important;
     height: auto !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto !important;
+    min-height: 0;
+    padding: 8px 0 !important;
+    align-items: center !important;
+    gap: 5px 10px !important;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .topbar-inner > span {
+    display: block !important;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    white-space: normal;
+  }
+  .topbar-inner > div {
+    display: contents !important;
+  }
+  .language-picker {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .topbar-hours {
+    display: block !important;
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    margin: 0 !important;
+    white-space: normal;
+    font-size: 10px;
+  }
+  .topbar-inner a {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    white-space: nowrap;
+    font-size: 11px !important;
   }
 }

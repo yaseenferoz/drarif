@@ -8,9 +8,9 @@ import {
 } from "@/components/dynamic-copy";
 import { LocalizedText } from "@/components/localized-text";
 export const metadata = {
-  title: "About Dr. Arif Raza",
+  title: "About Dr. Arif Raza Ahmed",
   description:
-    "Learn about Dr. Arif Raza’s specialist training and patient-first approach to GI, HPB and advanced laparoscopic surgery in Kalaburagi.",
+    "Learn about Dr. Arif Raza Ahmed’s specialist training and patient-first approach to GI, HPB and advanced laparoscopic surgery in Kalaburagi.",
 };
 export default function About() {
   return (
@@ -21,7 +21,7 @@ export default function About() {
           <div className="about-photo">
             <Image
               src="/gallery/featured/dr-arif-about.webp"
-              alt="Dr. Arif Raza"
+              alt="Dr. Arif Raza Ahmed"
               fill
               priority
               sizes="45vw"
@@ -56,7 +56,7 @@ export default function About() {
             <span className="eyebrow"><LocalizedText text="A CAREER BUILT AROUND ACCESS" /></span>
             <h2><LocalizedText text="Advanced GI and cancer care, closer to home." /></h2>
             <p>
-              <LocalizedText text="Dr. Arif Raza founded NK Gastro Superspecialty Hospital in Kalaburagi to make complex digestive and cancer surgery more accessible to patients across North Karnataka." />
+              <LocalizedText text="Dr. Arif Raza Ahmed founded NK Gastro Superspecialty Hospital in Kalaburagi to make complex digestive and cancer surgery more accessible to patients across North Karnataka." />
             </p>
           </div>
           <div className="credentials about-profile-grid">

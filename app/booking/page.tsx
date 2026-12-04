@@ -4,7 +4,7 @@ import { BookingAsideCopy, ClinicDetails } from "@/components/dynamic-copy";
 export const metadata = {
   title: "Book a GI Surgery Consultation",
   description:
-    "Request an appointment with Dr. Arif Raza at NK Hospital, Kalaburagi for specialist gastrointestinal and laparoscopic surgical care.",
+    "Request an appointment with Dr. Arif Raza Ahmed at NK Hospital, Kalaburagi for specialist gastrointestinal and laparoscopic surgical care.",
 };
 export default function Booking() {
   return (

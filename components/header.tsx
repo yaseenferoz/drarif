@@ -69,7 +69,7 @@ export function Header() {
       </div>
       <header className="header">
         <div className="shell header-inner">
-          <Link href="/" className="brand" aria-label={`${t("Home")} · Dr. Arif Raza`}>
+          <Link href="/" className="brand" aria-label={`${t("Home")} · Dr. Arif Raza Ahmed`}>
             <DoctorLogo
               className="brand-logo"
               logoUrl={settings.logo_url}

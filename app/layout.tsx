@@ -14,14 +14,14 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Dr. Arif Raza | Gastrointestinal Surgeon in Kalaburagi",
-    template: "%s | Dr. Arif Raza",
+    default: "Dr. Arif Raza Ahmed | Gastrointestinal Surgeon in Kalaburagi",
+    template: "%s | Dr. Arif Raza Ahmed",
   },
   description:
-    "Dr. Arif Raza is a gastrointestinal, GI oncology, HPB and advanced laparoscopic surgeon at NK Hospital, Kalaburagi. Book a specialist consultation.",
+    "Dr. Arif Raza Ahmed is a gastrointestinal, GI oncology, HPB and advanced laparoscopic surgeon at NK Hospital, Kalaburagi. Book a specialist consultation.",
   keywords: [
-    "Dr Arif Raza",
-    "Dr Arif Raza Kalaburagi",
+    "Dr Arif Raza Ahmed",
+    "Dr Arif Raza Ahmed Kalaburagi",
     "gastroenterologist in Kalaburagi",
     "GI surgeon in Kalaburagi",
     "laparoscopic surgeon Kalaburagi",
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    siteName: "Dr. Arif Raza",
-    title: "Dr. Arif Raza | Gastrointestinal Surgeon in Kalaburagi",
+    siteName: "Dr. Arif Raza Ahmed",
+    title: "Dr. Arif Raza Ahmed | Gastrointestinal Surgeon in Kalaburagi",
     description:
       "Specialist gastrointestinal, GI oncology, HPB and advanced laparoscopic care at NK Hospital, Kalaburagi.",
     locale: "en_IN",
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
         url: "/assets/img/nk-hospital-logo.png",
         width: 1200,
         height: 630,
-        alt: "Dr. Arif Raza",
+        alt: "Dr. Arif Raza Ahmed",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dr. Arif Raza | Gastrointestinal Surgeon in Kalaburagi",
+    title: "Dr. Arif Raza Ahmed | Gastrointestinal Surgeon in Kalaburagi",
     description:
       "Specialist GI, HPB, GI oncology and advanced laparoscopic surgical care.",
     images: ["/assets/img/nk-hospital-logo.png"],
@@ -71,7 +71,7 @@ export default function RootLayout({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Physician",
-    name: "Dr. Arif Raza",
+    name: "Dr. Arif Raza Ahmed",
     url: siteUrl,
     image: `${siteUrl}/assets/img/nk-hospital-logo.png`,
     description:
