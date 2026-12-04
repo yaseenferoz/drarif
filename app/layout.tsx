@@ -57,8 +57,11 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true },
   },
   icons: {
-    icon: "/assets/img/nk-hospital-logo.png",
-    shortcut: "/assets/img/nk-hospital-logo.png",
+    icon: {
+      url: "/assets/img/dr-arif-favicon.svg?v=2",
+      type: "image/svg+xml",
+    },
+    shortcut: "/assets/img/dr-arif-favicon.svg?v=2",
     apple: "/assets/img/nk-hospital-logo.png",
   },
 };
