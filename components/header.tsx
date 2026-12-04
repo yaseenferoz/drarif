@@ -141,6 +141,9 @@ export function Header() {
             </Link>
             <button
               className="menu-toggle"
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
               onClick={() => {
                 setOpen((current) => !current);
                 if (open) setMobileExpanded({});
@@ -152,7 +155,7 @@ export function Header() {
           </div>
         </div>
         {open && (
-          <nav className="mobile-nav">
+          <nav className="mobile-nav" id="mobile-navigation">
             {links.map((item) => {
               const inferred = pages.find(
                 (page) =>

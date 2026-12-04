@@ -5249,6 +5249,70 @@ body {
   }
 }
 
+/* Keep the mobile menu and every interaction state in the header palette. */
+@media (max-width: 900px) {
+  .header .menu-toggle,
+  .header .menu-toggle:hover,
+  .header .menu-toggle:active,
+  .header .menu-toggle:focus-visible {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #c9a227;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header .menu-toggle svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2.5;
+  }
+  .header .menu-toggle:focus-visible {
+    outline: none;
+  }
+  .header .menu-toggle:focus-visible svg {
+    filter: drop-shadow(0 0 3px #c9a227);
+  }
+  .header .mobile-nav {
+    background: #002247;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 35px rgba(0, 24, 52, 0.22);
+    backdrop-filter: none;
+    scrollbar-color: #c9a227 rgba(255, 255, 255, 0.08);
+  }
+  .header .mobile-nav a {
+    color: #fff;
+  }
+  .header .mobile-nav a:hover,
+  .header .mobile-nav a:focus-visible,
+  .header .mobile-nav a.mobile-active {
+    color: #f2d978;
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .header .mobile-nav-parent button {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: none;
+  }
+  .header .mobile-nav-parent button[aria-expanded="true"] {
+    color: #fff;
+    background: #1a3a6b;
+    box-shadow: none;
+  }
+}
+
+.language-picker option {
+  color: #fff;
+  background: #002247;
+}
+
 /* Stack the home hero media and clinic details cleanly on phones. */
 @media (max-width: 620px) {
   .hero-grid {
