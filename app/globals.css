@@ -213,23 +213,98 @@ img {
   align-items: center;
   gap: 8px;
 }
-.language-picker {
+.topbar-inner .language-switcher {
+  position: relative;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
 }
-.language-picker select {
-  max-width: 104px;
-  padding: 3px 20px 3px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 6px;
-  background: #002247;
+.language-switcher-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 76px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
   color: #fff;
-  font: inherit;
-  font-size: 11px;
+  font: 700 11px/1 "DM Sans", sans-serif;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.language-picker option {
-  background: #fff;
+.language-switcher-trigger svg:first-child {
+  color: #e7c95f;
+}
+.language-switcher-trigger svg:last-child {
+  transition: transform 0.18s ease;
+}
+.language-switcher-trigger[aria-expanded="true"] {
+  background: #1a3a6b;
+  border-color: #c9a227;
+}
+.language-switcher-trigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.language-switcher-trigger:focus-visible,
+.language-switcher-options button:focus-visible {
+  outline: 2px solid #e7c95f;
+  outline-offset: 2px;
+}
+.topbar-inner .language-switcher-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: block;
+  width: min(282px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: 16px;
+  background: #002247;
+  box-shadow: 0 16px 35px rgba(0, 24, 52, 0.28);
+  color: #fff;
+}
+.language-switcher-title {
+  display: block;
+  margin: 0 0 9px;
+  color: #e7c95f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.topbar-inner .language-switcher-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.language-switcher-options button {
+  min-height: 38px;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.language-switcher-options button[lang="kn"],
+.language-switcher-options button[lang="ur"] {
+  font-size: 15px;
+}
+.language-switcher-options button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.language-switcher-options button.is-selected,
+.language-switcher-options button.is-selected:hover {
+  background: #c9a227;
   color: #002247;
 }
 html[lang="kn-IN"] body {
@@ -237,9 +312,6 @@ html[lang="kn-IN"] body {
 }
 html[lang="ur"] body {
   font-family: "Noto Nastaliq Urdu", "DM Sans", sans-serif;
-}
-html[dir="rtl"] .language-picker select {
-  direction: rtl;
 }
 .visually-hidden {
   position: absolute;
@@ -5308,11 +5380,6 @@ body {
   }
 }
 
-.language-picker option {
-  color: #fff;
-  background: #002247;
-}
-
 /* Stack the home hero media and clinic details cleanly on phones. */
 @media (max-width: 620px) {
   .hero-grid {
@@ -7289,7 +7356,7 @@ body {
   .topbar-inner > div {
     display: contents !important;
   }
-  .language-picker {
+  .language-switcher {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;

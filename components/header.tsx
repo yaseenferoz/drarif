@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   ChevronDown,
   CircleUserRound,
+  Languages,
   Menu,
   Phone,
   X,
@@ -17,14 +18,46 @@ import { useUserRole } from "@/lib/use-user-role";
 import { DoctorLogo } from "./doctor-logo";
 import { useLocale } from "./locale-provider";
 
+const languageOptions = [
+  { code: "en", short: "EN", label: "English" },
+  { code: "kn", short: "ಕ", label: "ಕನ್ನಡ" },
+  { code: "ur", short: "اردو", label: "اردو" },
+] as const;
+
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [languagePanelOffset, setLanguagePanelOffset] = useState(8);
+  const topbarInnerRef = useRef<HTMLDivElement>(null);
+  const languageSwitcherRef = useRef<HTMLDivElement>(null);
+  const languageTriggerRef = useRef<HTMLButtonElement>(null);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>(
     {},
   );
   const path = usePathname();
   const { navigation, settings, treatments, articles, pages } = useContent();
   const { locale, setLocale, t } = useLocale();
+  const activeLanguage = languageOptions.find((option) => option.code === locale) ?? languageOptions[0];
+  useEffect(() => {
+    if (!languageOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!languageSwitcherRef.current?.contains(event.target as Node)) {
+        setLanguageOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLanguageOpen(false);
+        languageTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [languageOpen]);
   const { role } = useUserRole();
   const links = navigation
     .filter((item) => item.location === "header" && item.visible)
@@ -41,23 +74,63 @@ export function Header() {
   return (
     <>
       <div className="topbar">
-        <div className="shell topbar-inner">
+        <div className="shell topbar-inner" ref={topbarInnerRef}>
           <span>{t("Advanced digestive surgery · Kalaburagi")}</span>
           <div>
-            <label className="language-picker">
-              <span className="visually-hidden">{t("Select language")}</span>
-              <select
-                aria-label={t("Select language")}
-                value={locale}
-                onChange={(event) =>
-                  setLocale(event.target.value as "en" | "kn" | "ur")
-                }
+            <div className="language-switcher" ref={languageSwitcherRef}>
+              <button
+                className="language-switcher-trigger"
+                type="button"
+                ref={languageTriggerRef}
+                aria-label={`${t("Select language")}: ${activeLanguage.label}`}
+                aria-expanded={languageOpen}
+                aria-controls="language-switcher-options"
+                onClick={() => {
+                  if (!languageOpen && topbarInnerRef.current && languageSwitcherRef.current) {
+                    setLanguagePanelOffset(
+                      Math.max(
+                        8,
+                        topbarInnerRef.current.getBoundingClientRect().bottom -
+                          languageSwitcherRef.current.getBoundingClientRect().bottom +
+                          8,
+                      ),
+                    );
+                  }
+                  setLanguageOpen((current) => !current);
+                }}
               >
-                <option value="en">English</option>
-                <option value="kn">ಕನ್ನಡ</option>
-                <option value="ur">اردو</option>
-              </select>
-            </label>
+                <Languages size={15} aria-hidden="true" />
+                <span>{activeLanguage.short}</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </button>
+              {languageOpen && (
+                <div
+                  className="language-switcher-panel"
+                  id="language-switcher-options"
+                  style={{ top: `calc(100% + ${languagePanelOffset}px)` }}
+                >
+                  <span className="language-switcher-title">{t("Select language")}</span>
+                  <div className="language-switcher-options" role="group" aria-label={t("Select language")}>
+                    {languageOptions.map((option) => (
+                      <button
+                        className={option.code === locale ? "is-selected" : ""}
+                        type="button"
+                        key={option.code}
+                        lang={option.code === "kn" ? "kn" : option.code === "ur" ? "ur" : "en"}
+                        aria-pressed={option.code === locale}
+                        onClick={() => {
+                          setLocale(option.code);
+                          setLanguageOpen(false);
+                          languageTriggerRef.current?.focus();
+                        }}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <span className="topbar-hours">
               {t("Mon–Sat · 8 AM–8 PM · Emergency 24/7")}
             </span>
